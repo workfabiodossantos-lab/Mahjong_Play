@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>École de Mahjong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E6%9D%B1%E5%8D%97%E8%A5%BF%E5%8C%97%E4%B8%AD%E7%99%BC%E7%99%BD&display=block">
+<style>
+/* VOICE  occasion ludique mais pédagogique : un club de mahjong patient, pas un casino
+   IDEA   la table de jeu : tapis de feutre vert, tuiles d'ivoire à dos de jade, cartons de règles
+   PICTURE les tuiles elles-mêmes, dessinées en SVG ; la main gagnante groupée en ouverture, la table en partie
+   COLOUR feutre jade #0c5a44 dominant, ivoire #fbf6ea pour les cartons, vermillon #d23a2f en accent, or #f5c542 pour le conseil
+   TYPE   Figtree 800 pour les titres, Figtree pour le texte, Noto Serif SC pour les caractères des tuiles
+   LAYOUT parcours : titre, main gagnante pleine largeur, 8 étapes en grille ; leçon : carton de texte + exercice collant ; partie : table en croix + colonne conseil (empilée sous 1050px) */
+:root{color-scheme:dark;--felt:#0c5a44;--felt2:#0a4a38;--felt3:#13704f;--deep:#073528;--on:#f1f5ee;--onm:#b8d5c6;--paper:#fbf6ea;--ink:#1e1c17;--muted:#5b5647;--rule:#e4d9c0;--jade:#1b8a60;--jaded:#0f6446;--red:#d23a2f;--redd:#a92a21;--gold:#f5c542;--good:#1d8a52;--bad:#c2352b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1100px 520px at 50% -120px,#15785b,transparent 70%),var(--felt);background-attachment:fixed;color:var(--on);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+a{color:inherit}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px}
+p{margin:.55em 0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.cj{font-family:'Noto Serif SC','Songti SC','STSong','SimSun',serif;font-weight:700}
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--on);font:600 16px Figtree,sans-serif;text-decoration:none;cursor:pointer;transition:transform .12s,background .12s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff8f0}
+.btn.pri:hover{background:var(--redd);border-color:var(--redd)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a2105}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.paper .btn{border-color:#cdbf9f;color:var(--ink)}
+.paper .btn:hover{background:#f1e8d3}
+.paper .btn.pri{color:#fff8f0;border-color:var(--red)}
+.paper .btn.pri:hover{background:var(--redd)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--on);font:600 14px Figtree,sans-serif;cursor:pointer}
+.chip.cur{background:var(--gold);border-color:var(--gold);color:#2a2105}
+a.chip{text-decoration:none}
+.chip[aria-pressed=true]{background:var(--on);color:var(--felt2);border-color:var(--on)}
+/* en-tête */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.08)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:auto}
+.brand .tw{--tw:26px}
+.prog{font-size:14px;color:var(--onm);white-space:nowrap}
+.lang{display:inline-flex;order:9;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;flex:none}
+.lang button{min-height:36px;min-width:44px;padding:0 12px;background:transparent;color:var(--on);border:0;font:700 14px Figtree,sans-serif;cursor:pointer}
+.lang button+button{border-left:1.5px solid rgba(255,255,255,.35)}
+.lang button[aria-pressed=true]{background:var(--gold);color:#2a2105}
+/* tuiles */
+.tw{--w:var(--tw,44px);display:inline-flex;flex-direction:column;align-items:center;gap:3px;flex:none;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;vertical-align:bottom}
+button.tw{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tile{--sh:inset 0 0 0 1px #d6c8a4,0 calc(var(--w)*.085) 0 var(--jade),0 calc(var(--w)*.085) 0 1px var(--jaded),0 calc(var(--w)*.12) 5px rgba(0,0,0,.35);display:block;width:var(--w);aspect-ratio:3/4;border-radius:calc(var(--w)*.13);background:linear-gradient(168deg,#fffefa 0%,#f7f0de 58%,#ebdfc3 100%);box-shadow:var(--sh);margin-bottom:calc(var(--w)*.085);transition:transform .16s ease,box-shadow .16s}
+.tile svg{display:block;width:100%;height:100%}
+.tile.back{background:linear-gradient(155deg,#3cbc8b,#1a8a5d 55%,#137a50)}
+.cap{font-size:clamp(10.5px,calc(var(--w)*.27),12.5px);line-height:1.1;font-weight:600;color:var(--onm);white-space:nowrap}
+.paper .cap{color:var(--muted)}
+button.tw:hover .tile{transform:translateY(-6%)}
+.tw.sel .tile{transform:translateY(-24%);--sh:inset 0 0 0 2px var(--red),0 calc(var(--w)*.085) 0 var(--jade),0 calc(var(--w)*.2) 10px rgba(0,0,0,.4)}
+.tw.hint .tile{box-shadow:0 0 0 3px var(--gold),0 0 14px 3px color-mix(in srgb,var(--gold) 60%,transparent),var(--sh)}
+.tw.last .tile{box-shadow:0 0 0 2.5px var(--red),var(--sh);animation:drop .35s ease-out}
+.tw.dim .tile{filter:saturate(.4) brightness(.8)}
+@keyframes drop{from{transform:translateY(-40%) scale(1.15);opacity:.2}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tile,.tw.last .tile{transition:none;animation:none}}
+.trow{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;margin:10px 0}
+.groups{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.grp{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.grp .gt{display:flex;gap:3px;padding:7px 7px 2px;border-radius:12px;background:rgba(0,0,0,.2)}
+.paper .grp .gt{background:#efe5cc}
+.grp figcaption{font-size:14px;font-weight:700;color:var(--onm)}
+.paper .grp figcaption{color:var(--muted)}
+.grp.open .gt{outline:2px dashed rgba(255,255,255,.35);outline-offset:-2px}
+.paper .grp.open .gt{outline-color:#b9a87f}
+/* parcours */
+.hero{padding-block:clamp(24px,4vw,52px) 10px}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 40px;align-items:center}
+.lead{font-size:18px;color:var(--onm);max-width:56ch;margin:0 0 14px}
+.lead b{color:var(--on)}
+.mat{margin-top:26px;padding:clamp(18px,3vw,34px);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#167a5c,var(--felt2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -30px 60px rgba(0,0,0,.18)}
+.mat .tw{--tw:clamp(36px,5vw,60px)}
+.mat .groups{justify-content:center}
+.mat-note{text-align:center;margin:16px 0 0;color:var(--onm);font-size:15px}
+.path{padding-block:34px 60px}
+.path h2{margin-bottom:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step a,.step div.lk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;height:100%;padding:16px;border-radius:16px;background:var(--paper);color:var(--ink);text-decoration:none;transition:transform .15s}
+.step a:hover{transform:translateY(-3px)}
+.step .tw{--tw:42px;grid-row:span 4}
+.step .n{font-size:13.5px;font-weight:700;color:var(--muted)}
+.step b{font-size:18px;line-height:1.15;letter-spacing:-.01em}
+.step p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.4}
+.step .st{grid-column:2;margin-top:6px;font-size:13.5px;font-weight:700}
+.st.ok{color:var(--good)}.st.go{color:var(--red)}.st.lock{color:var(--muted)}
+.step div.lk{opacity:.55}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:26px;color:var(--onm);font-size:14px}
+.linkbtn{background:none;border:0;color:var(--onm);font:600 14px Figtree,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+/* leçon */
+.lesson{padding-block:22px 60px}
+.crumbs{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--onm);margin-bottom:10px}
+.crumbs a{font-weight:600}
+.lgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start;margin-top:18px}
+.paper{color-scheme:light;background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(18px,2.4vw,28px)}
+.paper h3{margin-top:18px}
+.paper h3:first-child{margin-top:0}
+.paper h3 span{font-weight:500;color:var(--muted);font-size:16px}
+.paper .tw{--tw:clamp(28px,7.6vw,36px)}
+.paper ol,.paper ul{padding-left:1.2em;margin:.5em 0}
+.paper li{margin:.3em 0}
+.paper p>.tw{--tw:24px;vertical-align:middle;margin:0 2px}
+.tip{background:#efe5cc;border-radius:12px;padding:10px 14px;font-size:15px}
+.warn{background:#fbe1dc;border-radius:12px;padding:10px 14px;font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--muted)}
+.nums span b{font-size:20px;color:var(--ink);margin-right:4px}
+.practice{scroll-margin-top:76px}
+.toex{display:none}
+.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
+table.rules{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+.rules th{text-align:left;font-size:13.5px;color:var(--muted);font-weight:700;border-bottom:1.5px solid var(--rule);padding:6px 8px 6px 0}
+.rules td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
+.rules td.num{text-align:right;font-weight:800;white-space:nowrap}
+/* exercices */
+.ex{background:linear-gradient(180deg,var(--felt3),var(--felt2));border-radius:18px;padding:clamp(16px,2.4vw,26px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.exhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.exhead b{font-size:15px;color:var(--onm);font-weight:700}
+.pips{display:flex;gap:4px;align-items:center}
+.pips i{width:14px;height:18px;border-radius:3px;background:rgba(255,255,255,.18)}
+.pips i.on{background:var(--paper);box-shadow:0 2px 0 var(--jade)}
+.prompt{font-size:20px;font-weight:700;margin:4px 0 14px;letter-spacing:-.01em}
+.qbody{margin-bottom:16px}
+.big{display:flex;justify-content:center;padding:8px 0 4px}
+.big .tw{--tw:clamp(80px,22vw,110px)}
+.ex{container-type:inline-size}
+.ex .trow .tw,.ex .groups .tw{--tw:clamp(28px,calc((100cqi - 60px)/14),46px)}
+.ex .hand .tw{--tw:clamp(30px,calc((100cqi - 76px)/14),50px)}
+.fb .grp figcaption,.advice .grp figcaption{color:var(--muted)}.fb .grp .gt{background:#efe5cc}.fb .cap,.advice .cap{color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:52px;padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.16);color:var(--on);font:600 16.5px Figtree,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.opt:hover{background:rgba(255,255,255,.08)}
+.opt[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.opt.good{border-color:#5fd39a;background:color-mix(in srgb,#5fd39a 22%,transparent)}
+.opt.bad{border-color:#ff8a7e;background:color-mix(in srgb,#ff8a7e 20%,transparent)}
+.opt .tw{--tw:34px}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:15.5px}
+.fb>b{display:block;font-size:17px;margin-bottom:2px}
+.fb.good>b{color:var(--good)}.fb.bad>b{color:var(--bad)}
+.fb .tw{--tw:30px}
+.fb .groups{margin-top:8px}
+.exfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.donebar{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--gold);color:#2a2105;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.donebar .btn{border-color:#2a2105;color:#2a2105}
+.ctx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ctx span{font-size:14px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.22)}
+.claimrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px}
+.seats{width:160px;height:120px;display:block}
+.seats text{font:700 12px Figtree,sans-serif}
+.lbl{font-size:14px;font-weight:700;color:var(--onm);margin:6px 0 0}
+/* compteur */
+.meter{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0 6px}
+.meter span{text-align:center;font-size:12.5px;font-weight:700;padding:6px 2px;border-radius:7px;background:rgba(0,0,0,.22);color:var(--onm);white-space:nowrap}
+.meter span.on{background:var(--gold);color:#2a2105}
+.meter span.past{background:color-mix(in srgb,var(--gold) 25%,transparent);color:var(--on)}
+.mtitle{font-size:14px;color:var(--onm);font-weight:600}
+/* main du joueur */
+.hand{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;padding-top:12px}
+.hand .tw{--tw:clamp(34px,4.3vw,50px)}
+.hand .tw.drawn{margin-left:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.acts .tw{--tw:20px}
+.status{font-size:16px;font-weight:600;margin:0 0 4px;min-height:1.55em}
+.advice{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:15.5px;border-left:6px solid var(--gold)}
+.advice .tw{--tw:24px;vertical-align:middle}
+.advice b.h{display:block;font-size:13.5px;color:#7a5d00;margin-bottom:2px}
+.minipool{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.minipool .tw{--tw:24px}
+/* table de jeu */
+.gintro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start;margin-top:14px}
+.gintro .paper{padding:14px 18px;font-size:15.5px}
+.gintro .paper p{margin:.3em 0}
+details.paper summary{cursor:pointer;font-weight:700;min-height:28px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:16px;align-items:start}
+.tbl{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) minmax(0,140px);grid-template-areas:". o2 ." "o3 c o1" "me me me";gap:12px;padding:clamp(10px,2vw,20px);border-radius:24px;background:radial-gradient(ellipse at 50% 40%,#147458,var(--felt2) 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 40px -20px rgba(0,0,0,.5)}
+.opp{border-radius:14px;padding:10px;background:rgba(0,0,0,.18);transition:box-shadow .2s}
+.opp.o1{grid-area:o1}.opp.o2{grid-area:o2}.opp.o3{grid-area:o3}
+.on-turn{box-shadow:0 0 0 2.5px var(--gold)}
+.who{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:14px;line-height:1.3}
+.who b{font-size:16px}
+.who .rel{color:var(--onm)}
+.wind{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--gold)}
+.wind .cj{font-size:15px}
+.backs{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.backs .tw{--tw:12px}
+.backs .tile{margin-bottom:1px}
+.omelds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.omelds .gt{display:flex;gap:1px}
+.omelds .tw{--tw:17px}
+.center{grid-area:c;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:". p2 ." "p3 info p1" ". p0 .";gap:8px;padding:10px;border-radius:16px;background:rgba(0,0,0,.14)}
+.pool{border-radius:10px;padding:6px;min-height:70px}
+.pool.q0{grid-area:p0}.pool.q1{grid-area:p1}.pool.q2{grid-area:p2}.pool.q3{grid-area:p3}
+.pool .pl{display:block;font-size:13px;font-weight:700;color:var(--onm);margin-bottom:4px}
+.pool .pt{display:flex;flex-wrap:wrap;gap:2px}
+.pool .tw{--tw:22px}
+.info{grid-area:info;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:13.5px;color:var(--onm);padding:6px;border-radius:12px;background:rgba(0,0,0,.22)}
+.info .wl{font-size:28px;font-weight:800;color:var(--on);line-height:1}
+.info .dir{font-size:13px}
+.me{grid-area:me;border-radius:16px;padding:12px;background:rgba(0,0,0,.16)}
+.me.on-turn{box-shadow:0 0 0 2.5px var(--gold)}
+.mymelds{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:4px}
+.mymelds .grp .gt{padding:5px 5px 0}
+.mymelds .tw{--tw:30px}
+.side{display:grid;gap:14px}
+.card{border-radius:16px;padding:14px;background:rgba(0,0,0,.2)}
+.card h3{font-size:16px;margin-bottom:8px}
+.side .advice{margin-top:0}
+.scores{display:grid;gap:4px;font-size:15px}
+.scores div{display:flex;justify-content:space-between;gap:8px}
+.scores .pts{font-weight:800;font-variant-numeric:tabular-nums}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--onm)}
+.log li:first-child{color:var(--on);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* fenêtres */
+.ovl{position:fixed;inset:0;z-index:60;background:rgba(3,20,15,.62);display:grid;place-items:center;padding:16px}
+.dlg{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.dlg h2{margin-bottom:6px}
+.dlg .groups .tw{--tw:clamp(28px,6vw,38px)}
+.pay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.pay div{background:#efe5cc;border-radius:10px;padding:8px;text-align:center;font-size:14px}
+.pay b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.pay .plus{color:var(--good)}.pay .minus{color:var(--bad)}
+.dlg .close{float:right}
+.help h3{margin-top:22px}
+@media(max-width:1050px){.board{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .advice{grid-column:1/-1}}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lgrid{grid-template-columns:minmax(0,1fr)}.toex{display:inline}.hero-top{grid-template-columns:minmax(0,1fr)}.gintro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .tbl{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"o3 o2 o1" "c c c" "me me me";gap:8px;padding:8px;border-radius:18px}
+  .opp{padding:7px}.who{font-size:12.5px}.who b{font-size:14px}.who .rel{display:none}
+  .backs .tw{--tw:9px}.omelds .tw{--tw:13px}
+  .center{padding:6px;gap:5px}.pool{padding:3px;min-height:54px}.pool .tw{--tw:17px}.pool .pl{font-size:12px}
+  .info{font-size:12px}.info .wl{font-size:22px}
+  .hand{gap:3px}.hand .tw{--tw:min(46px,calc((100vw - 96px)/7))}.hand .tw.drawn{margin-left:8px}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .mymelds .tw{--tw:24px}
+}
+@media(max-width:600px){
+  .top{position:static}
+  .top .chip{font-size:13px;padding:0 10px;min-height:36px}
+  .top .wrap{gap:8px}
+  .prog{display:none}
+  .lang{order:0}
+  .ex .trow .tw,.ex .hand .tw{--tw:min(44px,calc((100cqi - 30px)/7))}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .prompt{font-size:18px}
+  .claimrow{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .pay{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meter span{font-size:11px;padding:5px 1px}
+  table.rules{font-size:14px}
+}
+</style>
+</head>
+<body>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#parcours"><span class="tw"><span class="tile"><svg viewBox="0 0 60 80"><use href="#t31"/></svg></span></span><span id="brandTxt">École de Mahjong</span></a>
+  <span class="prog" id="prog"></span>
+  <div class="lang" id="langGrp" role="group" aria-label="Langue"><button type="button" data-act="lang" data-l="fr" aria-pressed="true">FR</button><button type="button" data-act="lang" data-l="en" aria-pressed="false">EN</button></div>
+  <button class="chip" type="button" id="capsBtn" data-act="caps" aria-pressed="true">Noms des tuiles</button>
+  <button class="chip" type="button" id="helpBtn" data-act="help">Aide-mémoire</button>
+  <a class="chip" href="#partie" id="freeBtn">Partie libre</a>
+</div></header>
+<main id="app"></main>
+<div id="ovl"></div>
+<script>
+{
+/* ===== Moteur : tuiles, règles, IA, points, exercices ===== */
+let LANG='fr';const EN=()=>LANG==='en';
+const SUIT1=['Caractère','Rond','Bambou'],SUITN=['Caractères','Ronds','Bambous'],SUIT1_EN=['Character','Dot','Bamboo'],SUITN_EN=['Characters','Dots','Bamboo'];
+const WIND_FR=['Est','Sud','Ouest','Nord'],WIND_EN=['East','South','West','North'],WIND_CH='東南西北',NUM_CH='一二三四五六七八九';
+const HON_FULL=["Vent d'Est",'Vent du Sud',"Vent d'Ouest",'Vent du Nord','Dragon rouge','Dragon vert','Dragon blanc'];
+const HON_FULL_EN=['East Wind','South Wind','West Wind','North Wind','Red Dragon','Green Dragon','White Dragon'];
+const HON_SHORT=['Est','Sud','Ouest','Nord','Rouge','Vert','Blanc'],HON_SHORT_EN=['East','South','West','North','Red','Green','White'];
+const suitOf=t=>t<27?(t/9|0):3,numOf=t=>t%9+1;
+const suitName=(s,n)=>(EN()?(n===1?SUIT1_EN:SUITN_EN):(n===1?SUIT1:SUITN))[s];
+const windName=w=>(EN()?WIND_EN:WIND_FR)[w];
+function tName(t){if(t<27){const n=numOf(t);return n+' '+suitName(suitOf(t),n);}return (EN()?HON_FULL_EN:HON_FULL)[t-27];}
+function tShort(t){return t<27?numOf(t)+' '+(EN()?['Char','Dot','Bam']:['Car','Rond','Bam'])[suitOf(t)]:(EN()?HON_SHORT_EN:HON_SHORT)[t-27];}
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const sortT=a=>a.sort((x,y)=>x-y);
+function cnt(tiles){const c=new Array(34).fill(0);for(const t of tiles)c[t]++;return c;}
+function expand(c){const a=[];for(let t=0;t<34;t++)for(let k=0;k<c[t];k++)a.push(t);return a;}
+function removeOne(arr,t){const i=arr.indexOf(t);if(i<0)throw new Error('tuile absente '+t);arr.splice(i,1);}
+
+/* --- main complète : n combinaisons + 1 paire --- */
+function meldsOnly(c,i){while(i<34&&!c[i])i++;if(i===34)return true;
+  if(c[i]>=3){c[i]-=3;const ok=meldsOnly(c,i);c[i]+=3;if(ok)return true;}
+  if(i<27&&i%9<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;const ok=meldsOnly(c,i);c[i]++;c[i+1]++;c[i+2]++;if(ok)return true;}
+  return false;}
+function isComplete(c){let n=0;for(const x of c)n+=x;if(n%3!==2)return false;
+  for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;const ok=meldsOnly(c,0);c[i]+=2;if(ok)return true;}return false;}
+function decomps(c){const out=[];
+  for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;const ms=[];
+    const rec=j=>{while(j<34&&!c[j])j++;if(j===34){out.push({pair:i,melds:ms.slice()});return;}
+      if(c[j]>=3){c[j]-=3;ms.push({k:'pung',t:j});rec(j);ms.pop();c[j]+=3;}
+      if(j<27&&j%9<7&&c[j+1]&&c[j+2]){c[j]--;c[j+1]--;c[j+2]--;ms.push({k:'chow',t:j});rec(j);ms.pop();c[j]++;c[j+1]++;c[j+2]++;}};
+    rec(0);c[i]+=2;}
+  return out;}
+function waitsOf(c){const w=[];for(let t=0;t<34;t++){if(c[t]>=4)continue;c[t]++;if(isComplete(c))w.push(t);c[t]--;}return w;}
+
+/* --- distance à la victoire (shanten) : -1 = complète, 0 = prête --- */
+const SH_CACHE=new Map();
+function shanten(c,nm){const key=c.join('')+nm;const hit=SH_CACHE.get(key);if(hit!==undefined)return hit;
+  let best=8,m=nm,t=0,p=0;
+  const dfs=i=>{while(i<34&&!c[i])i++;
+    if(i>=34){const v=8-2*m-Math.min(t,4-m)-p;if(v<best)best=v;return;}
+    if(best===-1)return;
+    if(c[i]>=3){c[i]-=3;m++;dfs(i);m--;c[i]+=3;}
+    if(i<27&&i%9<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;m++;dfs(i);m--;c[i]++;c[i+1]++;c[i+2]++;}
+    if(c[i]>=2){if(!p){c[i]-=2;p=1;dfs(i);p=0;c[i]+=2;}c[i]-=2;t++;dfs(i);t--;c[i]+=2;}
+    if(i<27&&i%9<8&&c[i+1]){c[i]--;c[i+1]--;t++;dfs(i);t--;c[i]++;c[i+1]++;}
+    if(i<27&&i%9<7&&c[i+2]){c[i]--;c[i+2]--;t++;dfs(i);t--;c[i]++;c[i+2]++;}
+    c[i]--;dfs(i+1);c[i]++;};
+  dfs(0);if(SH_CACHE.size>60000)SH_CACHE.clear();SH_CACHE.set(key,best);return best;}
+function relevant(c,x){if(c[x])return true;if(x>=27)return false;const n=x%9;
+  return (n>0&&c[x-1])||(n<8&&c[x+1])||(n>1&&c[x-2])||(n<7&&c[x+2]);}
+function ukeire(c,nm,vis,s){let n=0;const tiles=[];
+  for(let x=0;x<34;x++){if(c[x]>=4||!relevant(c,x))continue;c[x]++;const s2=shanten(c,nm);c[x]--;
+    if(s2<s){const left=4-c[x]-(vis?vis[x]:0);if(left>0){n+=left;tiles.push(x);}}}
+  return {n,tiles};}
+const keepVal=t=>t>=27?0:(t%9===0||t%9===8)?1:(t%9===1||t%9===7)?2:3;
+function analyzeDiscards(hand,nm,vis){const c=cnt(hand),res=[];
+  for(let t=0;t<34;t++){if(!c[t])continue;c[t]--;const s=shanten(c,nm);const u=ukeire(c,nm,vis,s);c[t]++;res.push({t,s,u:u.n,useful:u.tiles});}
+  res.sort((a,b)=>a.s-b.s||b.u-a.u||keepVal(a.t)-keepVal(b.t)||b.t-a.t);return res;}
+function bestAfter(c,nm){let b=9;for(let i=0;i<34;i++)if(c[i]){c[i]--;const v=shanten(c,nm);c[i]++;if(v<b)b=v;}return b;}
+function isolated(c,t){if(c[t]>1)return false;if(t>=27)return true;const n=t%9;
+  return !((n>0&&c[t-1])||(n<8&&c[t+1])||(n>1&&c[t-2])||(n<7&&c[t+2]));}
+
+/* --- points (fan) --- */
+function scoreHand(hand,melds,self,sw,rw){const ds=decomps(cnt(hand));let best=null;
+  const closed=melds.every(m=>m.concealed);
+  for(const d of ds){
+    const groups=[...d.melds.map(m=>({kind:m.k,t:m.t,open:false})),...melds.map(m=>({kind:m.kind==='chow'?'chow':'pung',t:Math.min(...m.tiles),open:!m.concealed,kong:m.kind==='kong'}))];
+    const fans=[];
+    if(self)fans.push(['self',1]);
+    if(closed)fans.push(['closed',1]);
+    if(groups.every(g=>g.kind==='chow'))fans.push(['chows',1]);
+    if(groups.every(g=>g.kind==='pung'))fans.push(['pungs',3]);
+    const all=[d.pair,...groups.map(g=>g.t)];const suits=new Set(all.filter(t=>t<27).map(suitOf));const hon=all.some(t=>t>=27);
+    if(suits.size===1&&!hon)fans.push(['pure',7]);
+    else if(suits.size===1)fans.push(['semi',3]);
+    else if(suits.size===0)fans.push(['honors',10]);
+    for(const g of groups)if(g.kind==='pung'){
+      if(g.t>=31)fans.push(['dragon',1,g.t]);
+      if(g.t===27+sw)fans.push(['seat',1,sw]);
+      if(g.t===27+rw)fans.push(['round',1,rw]);}
+    const total=fans.reduce((a,f)=>a+f[1],0);
+    if(!best||total>best.total)best={fans,total,pair:d.pair,groups};}
+  return best;}
+const handValue=f=>4*2**Math.min(f,8);
+
+/* --- partie à 4 --- */
+const BOT_NAMES=['Toi','Lin','Mei','Bao'];
+class Game{
+  constructor(o){this.o=Object.assign({humanSeat:0,dealer:0,rot:0,scores:[500,500,500,500],delay:500,later:(f,ms)=>setTimeout(f,ms),onChange:()=>{},onEnd:()=>{}},o);
+    this.human=this.o.humanSeat;this.dealer=this.o.dealer;this.rot=this.o.rot;this.roundWind=(this.rot/4|0)%4;this.scores=this.o.scores.slice();this.logs=[];this.dead=false;}
+  later(f,ms){this.o.later(()=>{if(!this.dead&&!this.result)f();},ms);}
+  name(s){return s===this.human?'Toi':BOT_NAMES[s];}
+  wind(s){return (s-this.dealer+4)%4;}
+  log(ev){this.logs.push(ev);if(this.logs.length>60)this.logs.shift();}
+  changed(){this.o.onChange(this);}
+  start(){const w=[];for(let t=0;t<34;t++)for(let k=0;k<4;k++)w.push(t);this.wall=shuffle(w);
+    this.P=[0,1,2,3].map(s=>({seat:s,hand:[],melds:[],discards:[],drawn:null}));
+    for(let r=0;r<13;r++)for(let k=0;k<4;k++)this.P[(this.dealer+k)%4].hand.push(this.wall.shift());
+    this.P.forEach(p=>sortT(p.hand));this.result=null;this.pending=null;this.last=null;this.claims={};this.turn=this.dealer;
+    this.log({k:'new',s:this.dealer});
+    this.draw(this.dealer,false);}
+  draw(s,repl){if(this.result)return;
+    if(!this.wall.length)return this.endDraw();
+    const t=repl?this.wall.pop():this.wall.shift();const p=this.P[s];p.hand.push(t);p.drawn=t;this.turn=s;this.phase='discard';this.last=null;
+    if(repl)this.log({k:'repl',s});
+    this.changed();if(s!==this.human)this.later(()=>this.botTurn(s),this.o.delay);}
+  selfOptions(s){const p=this.P[s];const none={tsumo:false,kongs:[]};
+    if(this.result||this.turn!==s||this.phase!=='discard'||p.drawn===null)return none;
+    const c=cnt(p.hand),kongs=[];
+    if(this.wall.length){for(let t=0;t<34;t++)if(c[t]===4)kongs.push({t,kind:'concealed'});
+      for(const m of p.melds)if(m.kind==='pung'&&c[m.tiles[0]])kongs.push({t:m.tiles[0],kind:'added'});}
+    return {tsumo:isComplete(c),kongs};}
+  claimOptions(s,t,from){const c=cnt(this.P[s].hand),o={ron:false,pung:false,kong:false,chows:[]};
+    c[t]++;o.ron=isComplete(c);c[t]--;
+    if(this.wall.length){o.pung=c[t]>=2;o.kong=c[t]>=3;
+      if(s===(from+1)%4&&t<27){const n=t%9;
+        if(n>=2&&c[t-2]&&c[t-1])o.chows.push([t-2,t-1]);
+        if(n>=1&&n<=7&&c[t-1]&&c[t+1])o.chows.push([t-1,t+1]);
+        if(n<=6&&c[t+1]&&c[t+2])o.chows.push([t+1,t+2]);}}
+    o.any=o.ron||o.pung||o.kong||o.chows.length>0;return o;}
+  visible(){const v=new Array(34).fill(0);for(const p of this.P){for(const t of p.discards)v[t]++;for(const m of p.melds)for(const t of m.tiles)v[t]++;}return v;}
+  discard(s,t){const p=this.P[s];removeOne(p.hand,t);sortT(p.hand);p.drawn=null;p.discards.push(t);this.last={t,from:s};this.phase='claim';
+    this.log({k:'disc',s,t});this.collect();}
+  collect(){const {t,from}=this.last;this.claims={};this.pending=null;
+    for(let k=1;k<4;k++){const s=(from+k)%4,op=this.claimOptions(s,t,from);if(!op.any)continue;
+      if(s===this.human)this.pending={seat:s,opts:op,t,from};else{const d=botClaim(this,s,t,op);if(d)this.claims[s]=d;}}
+    if(this.pending){this.phase='claim-wait';this.changed();return;}
+    this.changed();this.later(()=>this.resolve(),this.o.delay*0.7);}
+  resolve(){if(this.result)return;const {t,from}=this.last,C=this.claims,ord=[1,2,3].map(k=>(from+k)%4);
+    let w=ord.find(s=>C[s]&&C[s].type==='ron');if(w!==undefined)return this.win(w,from,t);
+    w=ord.find(s=>C[s]&&(C[s].type==='pung'||C[s].type==='kong'));if(w===undefined)w=ord.find(s=>C[s]&&C[s].type==='chow');
+    if(w===undefined){this.claims={};return this.draw((from+1)%4,false);}
+    const d=C[w],p=this.P[w];this.P[from].discards.pop();this.claims={};let tiles;
+    if(d.type==='chow'){removeOne(p.hand,d.tiles[0]);removeOne(p.hand,d.tiles[1]);tiles=sortT([d.tiles[0],d.tiles[1],t]);}
+    else{const k=d.type==='kong'?3:2;for(let i=0;i<k;i++)removeOne(p.hand,t);tiles=new Array(k+1).fill(t);}
+    p.melds.push({kind:d.type,tiles,from,concealed:false});
+    this.log({k:'claim',s:w,from,type:d.type,tiles,t});
+    this.turn=w;if(d.type==='kong')return this.draw(w,true);
+    this.phase='discard';p.drawn=null;this.changed();if(w!==this.human)this.later(()=>this.botDiscard(w),this.o.delay);}
+  kong(s,k){const p=this.P[s],t=k.t;
+    if(k.kind==='concealed'){for(let i=0;i<4;i++)removeOne(p.hand,t);p.melds.push({kind:'kong',tiles:[t,t,t,t],from:null,concealed:true});}
+    else{removeOne(p.hand,t);const m=p.melds.find(m=>m.kind==='pung'&&m.tiles[0]===t);m.kind='kong';m.tiles.push(t);}
+    sortT(p.hand);p.drawn=null;this.log({k:'kong',s,t});this.draw(s,true);}
+  win(s,from,t){const p=this.P[s],self=from===null;
+    if(!self){p.hand.push(t);this.P[from].discards.pop();}
+    const sc=scoreHand(p.hand,p.melds,self,this.wind(s),this.roundWind),V=handValue(sc.total),pay=[0,0,0,0];
+    if(self){const x=Math.ceil(V/2);for(let k=0;k<4;k++)if(k!==s){pay[k]-=x;pay[s]+=x;}}else{pay[from]-=V;pay[s]+=V;}
+    for(let k=0;k<4;k++)this.scores[k]+=pay[k];
+    this.result={type:'win',seat:s,from,tile:t,self,score:sc,value:V,pay};this.phase='end';
+    this.log({k:'win',s,from,self});
+    this.changed();this.o.onEnd(this);}
+  endDraw(){this.result={type:'draw',pay:[0,0,0,0]};this.phase='end';this.log({k:'draw'});this.changed();this.o.onEnd(this);}
+  nextConfig(){const r=this.result,keep=r.type==='draw'||r.seat===this.dealer;
+    return {dealer:keep?this.dealer:(this.dealer+1)%4,rot:keep?this.rot:this.rot+1,scores:this.scores.slice()};}
+  botTurn(s){if(this.turn!==s||this.phase!=='discard')return;const op=this.selfOptions(s),p=this.P[s];
+    if(op.tsumo)return this.win(s,null,p.drawn);
+    for(const k of op.kongs){if(k.kind==='added')return this.kong(s,k);
+      const c=cnt(p.hand),s0=analyzeDiscards(p.hand,p.melds.length,null)[0].s;c[k.t]-=4;if(shanten(c,p.melds.length+1)<=s0)return this.kong(s,k);}
+    this.botDiscard(s);}
+  botDiscard(s){if(this.turn!==s||this.phase!=='discard')return;const p=this.P[s],a=analyzeDiscards(p.hand,p.melds.length,this.visible());
+    let t=a[0].t;if(a.length>1&&a[1].s===a[0].s&&Math.random()<0.18)t=a[1].t;this.discard(s,t);}
+  humanDiscard(t){if(this.turn!==this.human||this.phase!=='discard'||this.result)return;this.discard(this.human,t);}
+  humanTsumo(){if(this.selfOptions(this.human).tsumo)this.win(this.human,null,this.P[this.human].drawn);}
+  humanKong(t){const k=this.selfOptions(this.human).kongs.find(x=>x.t===t);if(k)this.kong(this.human,k);}
+  humanClaim(d){if(this.phase!=='claim-wait')return;const s=this.pending.seat;this.pending=null;if(d)this.claims[s]=d;this.phase='claim';
+    if(d)this.resolve();else{this.changed();this.later(()=>this.resolve(),this.o.delay*0.4);}}
+}
+function botClaim(g,s,t,op){if(op.ron)return {type:'ron'};
+  const p=g.P[s],c=cnt(p.hand),nm=p.melds.length,s0=shanten(c,nm),bonus=t>=31||t===27+g.wind(s)||t===27+g.roundWind;
+  if(op.kong){c[t]-=3;const s1=shanten(c,nm+1);c[t]+=3;if(s1<=s0)return {type:'kong'};}
+  if(op.pung){c[t]-=2;const s1=bestAfter(c,nm+1);c[t]+=2;if((s1<s0||(bonus&&s1<=s0))&&(bonus||Math.random()<0.8))return {type:'pung'};}
+  let best=null;for(const ch of op.chows){c[ch[0]]--;c[ch[1]]--;const s1=bestAfter(c,nm+1);c[ch[0]]++;c[ch[1]]++;if(s1<s0&&(!best||s1<best.s))best={s:s1,tiles:ch};}
+  if(best&&Math.random()<0.5)return {type:'chow',tiles:best.tiles};return null;}
+
+/* --- conseils pour le joueur --- */
+function adviseClaim(g,s,t,op){const p=g.P[s],c=cnt(p.hand),nm=p.melds.length,s0=shanten(c,nm);
+  if(op.ron)return {act:'ron',s0,s1:-1};
+  let best={act:'pass',s1:s0};
+  if(op.kong){c[t]-=3;const s1=shanten(c,nm+1);c[t]+=3;if(s1<best.s1||(s1===best.s1&&s1<=s0&&best.act==='pass'))best={act:'kong',s1};}
+  if(op.pung){c[t]-=2;const s1=bestAfter(c,nm+1);c[t]+=2;if(s1<best.s1)best={act:'pung',s1};}
+  for(const ch of op.chows){c[ch[0]]--;c[ch[1]]--;const s1=bestAfter(c,nm+1);c[ch[0]]++;c[ch[1]]++;if(s1<best.s1)best={act:'chow',s1,tiles:ch};}
+  best.s0=s0;return best;}
+
+/* --- générateurs d'exercices --- */
+function genWinning(o={}){const suits=o.suits||[0,1,2],hon=o.honors!==false,pr=o.pungRate??0.35;
+  for(let tries=0;tries<300;tries++){const c=new Array(34).fill(0),melds=[];let ok=true;
+    for(let k=0;k<4&&ok;k++){let placed=false;
+      for(let a=0;a<40&&!placed;a++){const pung=o.onlyPung||(!o.onlyChow&&Math.random()<pr);
+        if(pung){const t=(hon&&(Math.random()<0.3||!suits.length))?27+rnd(7):pick(suits)*9+rnd(9);if(c[t]<=1){c[t]+=3;melds.push({k:'pung',t});placed=true;}}
+        else{const t=pick(suits)*9+rnd(7);if(c[t]<4&&c[t+1]<4&&c[t+2]<4){c[t]++;c[t+1]++;c[t+2]++;melds.push({k:'chow',t});placed=true;}}}
+      if(!placed)ok=false;}
+    if(!ok)continue;
+    if(o.dragonPung&&!melds.some(m=>m.k==='pung'&&m.t>=31)){const t=31+rnd(3);if(c[t])continue;const m=melds.findIndex(m=>true);
+      const old=melds[m];if(old.k==='pung')c[old.t]-=3;else{c[old.t]--;c[old.t+1]--;c[old.t+2]--;}c[t]+=3;melds[m]={k:'pung',t};}
+    for(let a=0;a<40;a++){const t=(hon&&!o.onlyChow&&(Math.random()<0.25||!suits.length))?27+rnd(7):pick(suits)*9+rnd(9);if(c[t]<=2){c[t]+=2;return {c,melds,pair:t};}}}
+  return null;}
+function meldTiles(m){return m.k==='pung'?[m.t,m.t,m.t]:[m.t,m.t+1,m.t+2];}
+
+if(typeof module!=='undefined')module.exports={setLang:l=>{LANG=l;},tName,tShort,cnt,expand,isComplete,decomps,waitsOf,shanten,ukeire,analyzeDiscards,scoreHand,handValue,Game,genWinning,meldTiles,adviseClaim,isolated,botClaim,shuffle,SH_CACHE};
+
+/* ===== Interface (FR / EN) ===== */
+const $=s=>document.querySelector(s);
+const app=$('#app'),ovl=$('#ovl');
+const tr=(fr,en)=>LANG==='en'?en:fr;
+
+/* --- dessins des tuiles (sprite SVG) --- */
+(function(){const B='#1f4fa0',G='#17804c',R='#cf2a2f',K='#1a2038',IV='#fffaf0',F="'Noto Serif SC','Noto Serif CJK SC','Songti SC','STSong','SimSun',serif";
+  const col={B,G,R};
+  const tx=(x,y,s,c,ch)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" font-family="${F}" fill="${c}">${ch}</text>`;
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${(r*.7).toFixed(2)}" fill="${IV}"/><circle cx="${x}" cy="${y}" r="${(r*.48).toFixed(2)}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${(r*.16).toFixed(2)}" fill="${IV}"/>`;
+  const st=(x,y,h,c)=>`<rect x="${x-3.4}" y="${y-h/2}" width="6.8" height="${h}" rx="3.2" fill="${c}"/><rect x="${x-4.4}" y="${y-h/2}" width="8.8" height="2.4" rx="1.2" fill="${c}"/><rect x="${x-4.4}" y="${y-1.2}" width="8.8" height="2.4" rx="1.2" fill="${c}"/><rect x="${x-4.4}" y="${y+h/2-2.4}" width="8.8" height="2.4" rx="1.2" fill="${c}"/><line x1="${x-1.1}" y1="${y-h/2+4}" x2="${x-1.1}" y2="${y-3}" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><line x1="${x-1.1}" y1="${y+3}" x2="${x-1.1}" y2="${y+h/2-4}" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>`;
+  const DOTS=[null,[[30,22,'G'],[30,58,'B']],[[16,17,'B'],[30,40,'R'],[44,63,'G']],[[18,23,'B'],[42,23,'G'],[18,57,'G'],[42,57,'B']],[[17,18,'B'],[43,18,'G'],[30,40,'R'],[17,62,'G'],[43,62,'B']],[[19,15,'G'],[41,15,'G'],[19,42,'R'],[41,42,'R'],[19,64,'R'],[41,64,'R']],[[13,12,'G'],[30,19,'G'],[47,26,'G'],[19,47,'R'],[41,47,'R'],[19,67,'R'],[41,67,'R']],[[19,13,'B'],[41,13,'B'],[19,31,'B'],[41,31,'B'],[19,49,'B'],[41,49,'B'],[19,67,'B'],[41,67,'B']],[[14,15,'B'],[30,15,'B'],[46,15,'B'],[14,40,'R'],[30,40,'R'],[46,40,'R'],[14,65,'G'],[30,65,'G'],[46,65,'G']]];
+  const DR=[0,12,10.5,11,9.5,9.5,8,8.2,8.3];
+  const BAM=[null,[[30,22,28,'G'],[30,58,28,'G']],[[30,22,28,'G'],[19,58,28,'G'],[41,58,28,'G']],[[19,22,28,'G'],[41,22,28,'B'],[19,58,28,'B'],[41,58,28,'G']],[[16,22,28,'G'],[44,22,28,'B'],[30,40,28,'R'],[16,58,28,'B'],[44,58,28,'G']],[[15,22,28,'G'],[30,22,28,'G'],[45,22,28,'G'],[15,58,28,'B'],[30,58,28,'B'],[45,58,28,'B']],[[30,14,20,'R'],[15,40,20,'G'],[30,40,20,'G'],[45,40,20,'G'],[15,63,20,'G'],[30,63,20,'G'],[45,63,20,'G']],[[12,22,28,'G'],[24,22,28,'G'],[36,22,28,'G'],[48,22,28,'G'],[12,58,28,'B'],[24,58,28,'B'],[36,58,28,'B'],[48,58,28,'B']],[[15,15,19,'G'],[30,15,19,'R'],[45,15,19,'B'],[15,40,19,'G'],[30,40,19,'R'],[45,40,19,'B'],[15,65,19,'G'],[30,65,19,'R'],[45,65,19,'B']]];
+  const bird=`<path d="M25 50 Q9 44 9 22 Q17 36 28 42 Z" fill="${B}"/><path d="M24 54 Q7 58 5 38 Q15 49 28 48 Z" fill="${G}"/><path d="M27 57 Q14 68 9 54 Q18 58 29 53 Z" fill="${R}"/><ellipse cx="33" cy="47" rx="12" ry="15" fill="${G}"/><ellipse cx="35.5" cy="50" rx="6.5" ry="10" fill="#8fd1aa"/><circle cx="40" cy="28" r="7.5" fill="${G}"/><path d="M37 22 Q37 13 44 13 Q41 17 42 22 Z" fill="${R}"/><circle cx="42.5" cy="26.5" r="2" fill="#fff"/><circle cx="43" cy="26.6" r="1" fill="${K}"/><path d="M47 27.5 L55 30 L47 32 Z" fill="${R}"/><path d="M30 61 L28 72 M36 61 L38 72" stroke="${R}" stroke-width="2.2" stroke-linecap="round"/>`;
+  let s='';
+  for(let t=0;t<34;t++){let b='';
+    if(t<9)b=tx(30,33,27,K,NUM_CH[t])+tx(30,71,30,R,'萬');
+    else if(t<18){const n=t-9;if(n===0)b=`<circle cx="30" cy="40" r="21" fill="${G}"/><circle cx="30" cy="40" r="17.5" fill="${IV}"/><circle cx="30" cy="40" r="15" fill="${B}"/><circle cx="30" cy="40" r="11" fill="${IV}"/><circle cx="30" cy="40" r="8.5" fill="${R}"/><circle cx="30" cy="40" r="3" fill="${IV}"/>`;
+      else b=DOTS[n].map(d=>dot(d[0],d[1],DR[n],col[d[2]])).join('');}
+    else if(t<27){const n=t-18;b=n===0?bird:BAM[n].map(d=>st(d[0],d[1],d[2],col[d[3]])).join('');}
+    else if(t<31)b=tx(30,55,40,K,WIND_CH[t-27]);
+    else if(t===31)b=tx(30,57,46,R,'中');
+    else if(t===32)b=tx(30,56,43,G,'發');
+    else b=`<rect x="13" y="13" width="34" height="54" rx="3" fill="none" stroke="${B}" stroke-width="3.2"/><rect x="18.5" y="18.5" width="23" height="43" rx="1.5" fill="none" stroke="${B}" stroke-width="1.4"/>`;
+    s+=`<symbol id="t${t}" viewBox="0 0 60 80">${b}</symbol>`;}
+  $('#sprite').innerHTML=s;})();
+
+/* --- état, langue et sauvegarde --- */
+const KEY='mj-ecole-v1';
+const S={done:[0,0,0,0,0,0,0,0],all:false,caps:true,adv:true,speed:1,free:null,lang:null};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d);if(!S.lang)S.lang='fr';}}catch(e){}
+if(!S.lang){let nl='fr';try{nl=/^fr/i.test(navigator.language||'fr')?'fr':'en';}catch(e){}S.lang=nl;}
+LANG=S.lang;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+try{window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));}catch(e){}
+const unlocked=n=>S.all||n===1||!!S.done[n-2];
+const DELAYS=[950,560,260],speedName=i=>tr(['Lente','Normale','Rapide'],['Slow','Normal','Fast'])[i];
+const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+const nm=(g,s)=>s===0?tr('Toi','You'):BOT_NAMES[s];
+const REL=()=>tr(['toi','à ta droite','en face','à ta gauche'],['you','on your right','across','on your left']);
+const SEAT=f=>tr({1:'à ta droite',2:'en face',3:'à ta gauche'},{1:'on your right',2:'across',3:'on your left'})[f];
+const KIND=k=>tr({chow:'Suite',pung:'Brelan',kong:'Carré'},{chow:'Run',pung:'Triplet',kong:'Quad'})[k];
+const KIND_OPEN=(k,hidden)=>hidden?tr('Carré caché','Quad (concealed)'):tr({chow:'Suite posée',pung:'Brelan posé',kong:'Carré posé'},{chow:'Run (open)',pung:'Triplet (open)',kong:'Quad (open)'})[k];
+const MJ=()=>tr('Mahjong !','Mahjong!');
+
+/* --- briques de rendu --- */
+const svgT=t=>`<svg viewBox="0 0 60 80" aria-hidden="true"><use href="#t${t}"/></svg>`;
+function T(t,o={}){const cap=(o.cap??S.caps)?`<span class="cap">${tShort(t)}</span>`:'';
+  const a=o.act?` type="button" data-act="${o.act}" data-t="${t}"${o.k!=null?` data-k="${o.k}"`:''}`:'';
+  const tag=o.act?'button':'span';
+  return `<${tag} class="tw ${o.cls||''}"${a} title="${tName(t)}" aria-label="${tName(t)}"><span class="tile">${svgT(t)}</span>${cap}</${tag}>`;}
+const BACK=`<span class="tw"><span class="tile back"></span></span>`;
+const row=(ts,o)=>`<div class="trow">${ts.map(t=>T(t,o)).join('')}</div>`;
+function groupsHTML(gs,o={}){return `<div class="groups">${gs.map(g=>`<figure class="grp ${g.open?'open':''}"><div class="gt">${g.tiles.map(t=>T(t,o)).join('')}</div>${g.label?`<figcaption>${g.label}</figcaption>`:''}</figure>`).join('')}</div>`;}
+function decompGroups(c,exposed=[]){const d=decomps(c.slice())[0];if(!d)return [];
+  return [...d.melds.map(m=>({tiles:meldTiles(m),label:KIND(m.k)})),...exposed.map(m=>({tiles:m.tiles,label:KIND_OPEN(m.kind,m.concealed),open:!m.concealed})),{tiles:[d.pair,d.pair],label:tr('Paire','Pair')}];}
+function needTxt(s){return s<0?tr(`ta main est complète`,`your hand is complete`):s===0?tr(`ta main est prête : une seule tuile manque`,`your hand is ready: only one tile missing`):tr(`il manque ${s+1} tuiles`,`${s+1} tiles missing`);}
+function meterHTML(s){const labels=['6+','5','4','3','2',tr('Prête','Ready'),'Mahjong'];const idx=s<0?6:s===0?5:Math.max(0,5-s);
+  return `<div class="mtitle">${tr('Distance à la victoire : ','Distance to victory: ')}${s<0?tr('main complète !','hand complete!'):s===0?tr('prête, il manque 1 tuile','ready, 1 tile missing'):tr(`il manque ${s+1} tuiles`,`${s+1} tiles missing`)}</div><div class="meter" aria-hidden="true">${labels.map((l,i)=>`<span class="${i===idx?'on':i<idx?'past':''}">${l}</span>`).join('')}</div>`;}
+function fanName(f){const [k,,x]=f;
+  return {self:tr('Gagnée en piochant (tuile du mur)','Won by drawing (tile from the wall)'),closed:tr('Main fermée (rien de posé)','Concealed hand (nothing laid down)'),chows:tr('Toutes suites','All runs'),pungs:tr('Tous brelans','All triplets'),
+    pure:tr('Main pure (une seule famille)','Full flush (one suit only)'),semi:tr('Main semi-pure (une famille + Honneurs)','Half flush (one suit + Honors)'),honors:tr('Tout honneurs','All Honors'),
+    dragon:k==='dragon'?tr('Brelan de '+tName(x),tName(x)+' triplet'):'',seat:k==='seat'?tr(`Brelan de ton vent (${windName(x)})`,`Triplet of your seat wind (${windName(x)})`):'',round:k==='round'?tr(`Brelan du vent du tour (${windName(x)})`,`Triplet of the round wind (${windName(x)})`):''}[k];}
+function logTxt(e,g){const me=e.s===0,N=nm(g,e.s),F=e.from!=null?nm(g,e.from):'';
+  switch(e.k){
+   case 'new':return me?tr('Nouvelle main : tu es Est, tu commences.','New hand: you are East, you start.'):tr(`Nouvelle main : ${N} est Est et commence.`,`New hand: ${N} is East and starts.`);
+   case 'repl':return me?tr('Tu pioches une tuile de remplacement.','You draw a replacement tile.'):tr(`${N} pioche une tuile de remplacement.`,`${N} draws a replacement tile.`);
+   case 'disc':return me?tr(`Tu rejettes ${tName(e.t)}.`,`You discard ${tName(e.t)}.`):tr(`${N} rejette ${tName(e.t)}.`,`${N} discards ${tName(e.t)}.`);
+   case 'claim':{const lbl={pung:'Pung',kong:'Kong',chow:'Chow'}[e.type],what=e.type==='chow'?e.tiles.map(numOf).join('-')+' '+suitName(suitOf(e.t),2):tName(e.t);
+     return me?tr(`Tu fais ${lbl} (${what}) avec la tuile de ${F}.`,`You call ${lbl} (${what}) on ${F}'s tile.`):tr(`${N} fait ${lbl} (${what}) avec la tuile ${e.from===0?'que tu as rejetée':'de '+F}.`,`${N} calls ${lbl} (${what}) on ${e.from===0?'your':F+"'s"} tile.`);}
+   case 'kong':return me?tr(`Tu fais Kong de ${tName(e.t)}.`,`You declare a Kong of ${tName(e.t)}.`):tr(`${N} fait Kong de ${tName(e.t)}.`,`${N} declares a Kong of ${tName(e.t)}.`);
+   case 'win':return e.self?(me?tr('Mahjong ! Tu gagnes avec une tuile piochée.','Mahjong! You win with a drawn tile.'):tr(`Mahjong ! ${N} gagne avec une tuile piochée.`,`Mahjong! ${N} wins with a drawn tile.`))
+     :(me?tr(`Mahjong ! Tu gagnes avec la tuile de ${F}.`,`Mahjong! You win with ${F}'s tile.`):tr(`Mahjong ! ${N} gagne avec la tuile ${e.from===0?'que tu as rejetée':'de '+F}.`,`Mahjong! ${N} wins with ${e.from===0?'your discard':F+"'s tile"}.`));
+   case 'draw':return tr('Le mur est vide : égalité, personne ne gagne.','The wall is empty: draw, nobody wins.');}
+  return '';}
+function updateHeader(){const n=S.done.filter(Boolean).length;
+  document.documentElement.lang=LANG;
+  $('#brandTxt').textContent=tr('École de Mahjong','Mahjong School');
+  $('#prog').textContent=tr(`${n}/8 leçons`,`${n}/8 lessons`);
+  const b=$('#capsBtn');b.textContent=tr('Noms des tuiles','Tile names');b.setAttribute('aria-pressed',S.caps?'true':'false');
+  $('#helpBtn').textContent=tr('Aide-mémoire','Cheat sheet');
+  const f=$('#freeBtn');f.textContent=tr('Partie libre','Free play');f.classList.toggle('cur',location.hash==='#partie');
+  if(location.hash==='#partie')f.setAttribute('aria-current','page');else f.removeAttribute('aria-current');
+  $('#langGrp').setAttribute('aria-label',tr('Langue','Language'));
+  for(const x of document.querySelectorAll('#langGrp button'))x.setAttribute('aria-pressed',x.dataset.l===LANG?'true':'false');}
+function keepFocus(fn){const a=document.activeElement,d=a&&a.dataset;let key=null;
+  if(d&&d.act&&a!==document.body)key=`[data-act="${d.act}"]`+(d.k!=null?`[data-k="${d.k}"]`:'')+(d.id?`[data-id="${d.id}"]`:'')+(d.type?`[data-type="${d.type}"]`:'')+(d.l?`[data-l="${d.l}"]`:'');
+  fn();if(key){const b=document.querySelector(key);if(b&&!b.disabled)b.focus({preventScroll:true});}}
+
+/* --- conseiller --- */
+function discardAdvice(hand,nmeld,vis){const c=cnt(hand),H=`<b class="h">${tr('Conseil','Advice')}</b>`;
+  if(isComplete(c))return {best:null,s:-1,html:H+tr(`Tes tuiles forment 4 combinaisons + 1 paire : appuie sur <b>Mahjong !</b>`,`Your tiles form 4 sets + 1 pair: press <b>Mahjong!</b>`)};
+  const a=analyzeDiscards(hand,nmeld,vis),b=a[0];let why;
+  if(isolated(c,b.t))why=b.t>=27?tr(`c'est un Honneur seul : il ne sert qu'en paire ou en brelan, et tu n'en as qu'un.`,`it's a lone Honor: it only works in a pair or a triplet, and you have just one.`)
+    :(b.t%9===0||b.t%9===8)?tr(`un ${numOf(b.t)} isolé ne peut entrer que dans une seule suite : c'est ta tuile la moins utile.`,`a lone ${numOf(b.t)} fits into only one run: it's your least useful tile.`)
+    :tr(`elle est isolée : aucune tuile de ta main ne travaille avec elle.`,`it's isolated: no tile in your hand works with it.`);
+  else why=tr(`c'est elle qui laisse le plus de façons d'avancer.`,`it keeps the most ways to progress.`);
+  let after=tr(`Après : ${needTxt(b.s)}.`,`After: ${needTxt(b.s)}.`);
+  if(b.s===0){const c2=c.slice();c2[b.t]--;after+=tr(` Tu attendras `,` You will be waiting for `)+waitsOf(c2).map(t=>T(t,{cap:false})+' '+tName(t)).join(', ')+'.';}
+  else after+=tr(` ${b.u} tuiles encore en jeu feraient progresser ta main.`,` ${b.u} tiles still in play would improve your hand.`);
+  return {best:b.t,s:b.s,html:`${H}${tr('Rejette','Discard')} ${T(b.t,{cap:false})} <b>${tName(b.t)}</b> : ${why} ${after}`.replace(` : `,LANG==='en'?': ':' : ')};}
+function chowPossible(c,t){if(t>=27)return false;const n=t%9;return (n>=2&&c[t-2]&&c[t-1])||(n>=1&&n<=7&&c[t-1]&&c[t+1])||(n<=6&&c[t+1]&&c[t+2]);}
+
+/* ======== Exercices : chaque question tire ses données au hasard, puis se décrit dans la langue courante ======== */
+class Quiz{constructor(need,gen){this.need=need;this.gen=gen;this.got=0;this.next();}
+  next(){this.q=this.gen();this.ans=null;this.right=null;this.sel=new Set();}}
+function tileExplain(t){const n=numOf(t);
+  if(t<9)return tr(`Le chiffre chinois ${NUM_CH[n-1]} veut dire ${n}, et 萬 indique la famille des Caractères.`,`The Chinese numeral ${NUM_CH[n-1]} means ${n}, and 萬 marks the Characters suit.`);
+  if(t<18)return tr(`On compte ${plural(n,'rond')} : c'est le ${n} de la famille des Ronds.`,`Count ${plural(n,'dot')}: it's the ${n} of Dots.`);
+  if(t<27)return n===1?tr(`L'oiseau est le 1 Bambou.`,`The bird is the 1 Bamboo.`):tr(`On compte ${n} bâtons : c'est le ${n} de la famille des Bambous.`,`Count ${n} sticks: it's the ${n} of Bamboo.`);
+  if(t<31)return tr(`${WIND_CH[t-27]} veut dire « ${WIND_FR[t-27]} » : c'est un Vent.`,`${WIND_CH[t-27]} means "${WIND_EN[t-27]}": it's a Wind.`);
+  return [tr(`中 (« milieu »), écrit en rouge : le Dragon rouge.`,`中 ("middle"), written in red: the Red Dragon.`),tr(`發 (« prospérité »), écrit en vert : le Dragon vert.`,`發 ("prosperity"), written in green: the Green Dragon.`),tr(`Le cadre vide est le Dragon blanc.`,`The empty frame is the White Dragon.`)][t-31];}
+let lastTile=-1;
+function qTile(){let t;do t=rnd(34);while(t===lastTile);lastTile=t;
+  let others;if(t<27){const s=suitOf(t);others=shuffle([...Array(9).keys()].map(n=>s*9+n).filter(x=>x!==t)).slice(0,2);others.push(((s+1+rnd(2))%3)*9+t%9);}
+  else others=shuffle([...Array(7).keys()].map(n=>27+n).filter(x=>x!==t)).slice(0,3);
+  const opts=shuffle([t,...others]);
+  return {correct:String(t),view:()=>({prompt:tr(`Quelle est cette tuile ?`,`Which tile is this?`),body:`<div class="big">${T(t,{cap:false})}</div>`,opts:opts.map(x=>({id:String(x),label:tName(x)})),explain:tileExplain(t)})};}
+const COMBO_OPTS=()=>[['suite',tr('Suite (Chow)','Run (Chow)')],['brelan',tr('Brelan (Pung)','Triplet (Pung)')],['carre',tr('Carré (Kong)','Quad (Kong)')],['paire',tr('Paire','Pair')],['rien',tr('Rien du tout','Nothing at all')]].map(([id,label])=>({id,label}));
+function qCombo(){const r=Math.random();let tiles,ans,why;
+  if(r<0.24){const s=rnd(3),n=rnd(7),t=s*9+n;tiles=[t,t+1,t+2];ans='suite';why=()=>tr(`${n+1}-${n+2}-${n+3} : trois numéros qui se suivent, dans la même famille (${suitName(s,2)}).`,`${n+1}-${n+2}-${n+3}: three numbers in a row, in the same suit (${suitName(s,2)}).`);}
+  else if(r<0.42){const t=rnd(34);tiles=[t,t,t];ans='brelan';why=()=>tr(`Trois tuiles identiques : un brelan (Pung). ${t>=27?'Les Honneurs peuvent former des brelans.':''}`,`Three identical tiles: a triplet (Pung). ${t>=27?'Honors can form triplets.':''}`);}
+  else if(r<0.52){const t=rnd(34);tiles=[t,t,t,t];ans='carre';why=()=>tr(`Quatre tuiles identiques : un carré (Kong). Il compte comme un brelan.`,`Four identical tiles: a quad (Kong). It counts as a triplet.`);}
+  else if(r<0.64){const t=rnd(34);tiles=[t,t];ans='paire';why=()=>tr(`Deux tuiles identiques : une paire. La main gagnante en contient exactement une.`,`Two identical tiles: a pair. A winning hand has exactly one.`);}
+  else{ans='rien';const v=rnd(5);
+    if(v===0){const n=rnd(7),s=rnd(3),s2=(s+1+rnd(2))%3;tiles=[s*9+n,s2*9+n+1,s*9+n+2];why=()=>tr(`Les numéros se suivent, mais pas dans la même famille : ce n'est pas une suite.`,`The numbers follow each other, but not in the same suit: it's not a run.`);}
+    else if(v===1){tiles=rnd(2)?[27,28,29]:[31,32,33];why=()=>tr(`Les Honneurs ne forment jamais de suite : seulement des brelans, des carrés ou des paires.`,`Honors never form runs: only triplets, quads or pairs.`);}
+    else if(v===2){const s=rnd(3),n=rnd(6);tiles=[s*9+n,s*9+n+1,s*9+n+3];why=()=>tr(`${n+1}-${n+2}-${n+4} : il manque le ${n+3}, les numéros ne se suivent pas.`,`${n+1}-${n+2}-${n+4}: the ${n+3} is missing, the numbers don't follow each other.`);}
+    else if(v===3){const s=rnd(3);tiles=[s*9+7,s*9+8,s*9];why=()=>tr(`Pas de boucle : 8-9-1 ne forme pas une suite.`,`No wrapping around: 8-9-1 is not a run.`);}
+    else{const t=rnd(27),u=t%9<8?t+1:t-1;tiles=sortT([t,t,u]);why=()=>tr(`Deux tuiles identiques et une différente : ni brelan, ni suite.`,`Two identical tiles and a different one: neither a triplet nor a run.`);}}
+  return {correct:ans,view:()=>({prompt:tr(`Quelle combinaison forment ces tuiles ?`,`Which set do these tiles form?`),body:row(tiles),opts:COMBO_OPTS(),explain:why()})};}
+function qWin(){const g=genWinning(),c=g.c.slice();let win=Math.random()<0.5,sw=null;
+  if(!win){for(let a=0;a<80&&!sw;a++){const f=pick(expand(c)),to=rnd(34);if(to===f||c[to]>=4)continue;c[f]--;c[to]++;if(!isComplete(c))sw={f,to};else{c[f]++;c[to]--;}}if(!sw)win=true;}
+  return {correct:win?'oui':'non',view:()=>({prompt:tr(`Ces 14 tuiles forment-elles une main gagnante ?`,`Do these 14 tiles form a winning hand?`),body:row(sortT(expand(c))),
+    opts:[{id:'oui',label:tr('Oui, Mahjong !','Yes, Mahjong!')},{id:'non',label:tr('Non','No')}],
+    explain:win?tr(`4 combinaisons + 1 paire, le compte est bon :`,`4 sets + 1 pair, it adds up:`)+groupsHTML(decompGroups(c))
+      :tr(`Impossible de faire 4 combinaisons + 1 paire. Avec ${tName(sw.f)} à la place de ${tName(sw.to)}, la main serait gagnante :`,`Impossible to make 4 sets + 1 pair. With ${tName(sw.f)} instead of ${tName(sw.to)}, the hand would win:`)+groupsHTML(decompGroups(g.c))})};}
+function qWait(){const g=genWinning(),r=pick(expand(g.c)),c=g.c.slice();c[r]--;const w=waitsOf(c),good=pick(w);
+  const pool=shuffle([...Array(34).keys()].filter(x=>!w.includes(x)&&c[x]<4&&(c[x]>0||(x<27&&((x%9>0&&c[x-1])||(x%9<8&&c[x+1]))))));
+  const opts=shuffle([good,...pool.slice(0,3)]);const c2=c.slice();c2[good]++;
+  return {correct:String(good),view:()=>({prompt:tr(`Quelle tuile complète cette main ?`,`Which tile completes this hand?`),body:row(sortT(expand(c))),opts:opts.map(x=>({id:String(x),label:T(x,{cap:false})+tName(x)})),
+    explain:(w.length>1?tr(`Cette main a ${w.length} attentes : `,`This hand has ${w.length} waits: `):tr('Une seule attente : ','Only one wait: '))+w.map(tName).join(', ')+tr(`. Avec ${tName(good)} :`,`. With ${tName(good)}:`)+groupsHTML(decompGroups(c2))})};}
+function qWinMix(){return Math.random()<0.5?qWin():qWait();}
+function seatSVG(from){const P={0:[80,108,tr('Toi','You')],1:[134,60,tr('Droite','Right')],2:[80,12,tr('Face','Across')],3:[26,60,tr('Gauche','Left')]};
+  return `<svg class="seats" viewBox="0 0 160 120" role="img" aria-label="${tr(`Le joueur ${SEAT(from)} rejette la tuile`,`The player ${SEAT(from)} discards the tile`)}"><rect x="50" y="30" width="60" height="60" rx="10" fill="#0a4a38" stroke="rgba(255,255,255,.3)"/><text x="80" y="66" text-anchor="middle" fill="#b8d5c6" font-size="18">↺</text>${[0,1,2,3].map(s=>{const [x,y,l]=P[s];const f=s===from?'#d23a2f':s===0?'#f5c542':'rgba(0,0,0,.35)';const tc=s===0?'#2a2105':'#fff';return `<rect x="${x-25}" y="${y-10}" width="50" height="20" rx="10" fill="${f}"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="${tc}">${l}</text>`;}).join('')}</svg>`;}
+function qClaim(){for(;;){const g=genWinning(),r=pick(expand(g.c)),c=g.c.slice();c[r]--;const from=pick([1,2,3,3]),sc=Math.random();let t;
+  if(sc<0.25)t=pick(waitsOf(c));
+  else if(sc<0.5){const p=[...Array(34).keys()].filter(x=>c[x]>=2);t=p.length?pick(p):rnd(34);}
+  else if(sc<0.85){const p=[...Array(27).keys()].filter(x=>chowPossible(c,x));t=p.length?pick(p):rnd(34);}
+  else t=rnd(34);
+  if(c[t]>=4)continue;
+  const c1=c.slice();c1[t]++;const ron=isComplete(c1),pung=c[t]>=2,kong=c[t]>=3,cp=chowPossible(c,t),chow=cp&&from===3;
+  const corr=new Set();if(ron)corr.add('ron');if(kong)corr.add('kong');if(pung)corr.add('pung');if(chow)corr.add('chow');if(!corr.size)corr.add('rien');
+  const lines=()=>{const n=tName(t);return [
+    ron?tr(`<b>Mahjong : oui</b>, ${n} complète ta main.`,`<b>Mahjong: yes</b>, ${n} completes your hand.`):tr(`Mahjong : non, ${n} ne complète pas ta main.`,`Mahjong: no, ${n} doesn't complete your hand.`),
+    kong?tr(`<b>Kong : oui</b>, tu as déjà trois ${n}.`,`<b>Kong: yes</b>, you already hold three ${n}.`):tr(`Kong : non, il faudrait déjà trois exemplaires.`,`Kong: no, you would need three copies already.`),
+    pung?tr(`<b>Pung : oui</b>, tu as une paire de ${n}, et le Pung est permis depuis n'importe quel joueur.`,`<b>Pung: yes</b>, you hold a pair of ${n}, and Pung is allowed from any player.`):tr(`Pung : non, tu n'as pas de paire de cette tuile.`,`Pung: no, you don't hold a pair of this tile.`),
+    chow?tr(`<b>Chow : oui</b>, elle complète une de tes suites et vient du joueur à ta gauche.`,`<b>Chow: yes</b>, it completes one of your runs and comes from the player on your left.`)
+      :cp?tr(`Chow : non ! Elle compléterait une suite, mais elle vient du joueur ${SEAT(from)}. Le Chow n'est permis que sur la tuile du joueur à ta gauche.`,`Chow: no! It would complete a run, but it comes from the player ${SEAT(from)}. Chow is only allowed on the tile of the player on your left.`)
+      :tr(`Chow : non, elle ne complète aucune suite.`,`Chow: no, it doesn't complete any run.`)];};
+  return {multi:true,correct:corr,view:()=>({prompt:tr(`Quelles actions peux-tu faire ?`,`Which actions can you take?`),
+    body:`<div class="claimrow">${seatSVG(from)}<div><p class="lbl">${tr(`Le joueur ${SEAT(from)} rejette :`,`The player ${SEAT(from)} discards:`)}</p>${row([t],{cap:true})}</div></div><p class="lbl">${tr('Ta main (13 tuiles) :','Your hand (13 tiles):')}</p>${row(sortT(expand(c)))}`,
+    opts:[['ron',MJ()],['kong','Kong'],['pung','Pung'],['chow','Chow'],['rien',tr('Rien','Nothing')]].map(([id,label])=>({id,label})),explain:`<ul>${lines().map(x=>`<li>${x}</li>`).join('')}</ul>`})};}}
+function qFan(){const kind=pick(['pure','semi','pungs','chows','dragon','plain','plain']);let g;
+  for(;;){const o=kind==='pure'?{suits:[rnd(3)],honors:false}:kind==='semi'?{suits:[rnd(3)],honors:true,pungRate:0.5}:kind==='pungs'?{onlyPung:true}:kind==='chows'?{onlyChow:true,honors:false}:kind==='dragon'?{dragonPung:true}:{};
+    g=genWinning(o);if(!g)continue;if(kind==='semi'&&!g.c.slice(27).some(Boolean))continue;break;}
+  const ms=shuffle(g.melds.slice()),nexp=Math.random()<0.5?0:1+rnd(2),exp=ms.slice(0,nexp).map(m=>({kind:m.k,tiles:meldTiles(m),concealed:false}));
+  const c=g.c.slice();for(const m of exp)for(const t of m.tiles)c[t]--;
+  const hand=expand(c),self=Math.random()<0.4,sw=rnd(4),rw=0,sc=scoreHand(hand,exp,self,sw,rw);
+  const ds=new Set([sc.total]);const near=shuffle([sc.total-2,sc.total-1,sc.total+1,sc.total+2,sc.total+3,sc.total+4].filter(x=>x>=0));for(const x of near){if(ds.size>=4)break;ds.add(x);}
+  const vals=[...ds].sort((a,b)=>a-b);
+  return {correct:String(sc.total),view:()=>({prompt:tr(`Combien de fan vaut cette main gagnante ?`,`How many fan is this winning hand worth?`),
+    body:`<div class="ctx"><span>${self?tr('Tuile gagnante piochée dans le mur','Winning tile drawn from the wall'):tr('Gagnée sur une défausse','Won on a discard')}</span><span>${tr('Ton vent :','Your wind:')} <span class="cj">${WIND_CH[sw]}</span> ${windName(sw)}</span><span>${tr('Vent du tour :','Round wind:')} <span class="cj">東</span> ${windName(0)}</span></div>${row(sortT(hand))}${exp.length?`<p class="lbl">${tr('Combinaisons posées :','Sets laid down:')}</p>${groupsHTML(exp.map(m=>({tiles:m.tiles,open:true})))}`:`<p class="lbl">${tr('Rien de posé : la main est fermée.','Nothing laid down: the hand is concealed.')}</p>`}`,
+    opts:vals.map(x=>({id:String(x),label:x+' fan'})),
+    explain:`${sc.fans.length?`<ul>${sc.fans.map(f=>`<li>${fanName(f)} : <b>${f[1]} fan</b></li>`.replace(' : ',LANG==='en'?': ':' : ')).join('')}</ul>`:`<p>${tr(`Aucun bonus : c'est une main « poulet », elle vaut 0 fan.`,`No bonus: it's a "chicken hand", worth 0 fan.`)}</p>`}<p>${tr('Total','Total')} <b>${sc.total} fan</b> → ${tr('valeur','value')} 4 × 2<sup>${Math.min(sc.total,8)}</sup> = <b>${handValue(sc.total)} points</b>.</p>${groupsHTML(decompGroups(c,exp),{cap:false})}`})};}
+const QUIZ={1:[8,qTile],2:[8,qCombo],3:[6,qWinMix],5:[6,qClaim],7:[5,qFan]};
+const Q={};
+
+/* ======== Textes des leçons ======== */
+const SUITROW=s=>row([...Array(9).keys()].map(n=>s*9+n));
+const FAN_ROWS=()=>[[tr(`Gagnée en piochant : la tuile gagnante vient du mur`,`Won by drawing: the winning tile comes from the wall`),1],[tr(`Main fermée : rien de posé (un Kong caché ne compte pas)`,`Concealed hand: nothing laid down (a concealed Kong doesn't count)`),1],[tr(`Toutes suites : 4 suites + la paire`,`All runs: 4 runs + the pair`),1],[tr(`Brelan de Dragon (chacun)`,`Dragon triplet (each)`),1],[tr(`Brelan de ton vent`,`Triplet of your seat wind`),1],[tr(`Brelan du vent du tour`,`Triplet of the round wind`),1],[tr(`Tous brelans : 4 brelans ou carrés`,`All triplets: 4 triplets or quads`),3],[tr(`Main semi-pure : une seule famille + des Honneurs`,`Half flush: one suit + Honors`),3],[tr(`Main pure : une seule famille, sans Honneur`,`Full flush: one suit, no Honors`),7],[tr(`Tout honneurs`,`All Honors`),10]];
+const FAN_TABLE=()=>`<table class="rules"><thead><tr><th>${tr('Bonus','Bonus')}</th><th class="num">Fan</th></tr></thead><tbody>${FAN_ROWS().map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')}</tbody></table>`;
+const RECAP=()=>tr(`<ul><li>Gagner : 4 combinaisons (suites ou brelans) + 1 paire.</li><li>À ton tour : pioche, puis rejette une tuile.</li><li>Pung / Kong / Mahjong : sur la tuile de n'importe qui. Chow : seulement celle du joueur à ta gauche.</li><li>Touche une tuile pour la choisir, touche-la encore pour la rejeter.</li></ul>`,
+  `<ul><li>To win: 4 sets (runs or triplets) + 1 pair.</li><li>On your turn: draw, then discard a tile.</li><li>Pung / Kong / Mahjong: on anyone's tile. Chow: only on the tile of the player on your left.</li><li>Tap a tile to select it, tap it again to discard it.</li></ul>`);
+const LESSONS=[
+ {t:[`Les tuiles`,`The tiles`],d:[`Reconnaître les 34 tuiles : trois familles et les Honneurs.`,`Recognise all 34 tiles: three suits and the Honors.`],html:()=>tr(`
+  <p>Le Mahjong se joue à quatre avec <b>136 tuiles</b> : 34 dessins différents, chacun en <b>4 exemplaires</b>. Trois familles sont numérotées de 1 à 9 ; le reste, ce sont les Honneurs.</p>
+  <h3>Les Caractères</h3><p>En haut, un chiffre chinois ; en bas, le signe rouge 萬 (« dix mille »).</p>${SUITROW(0)}
+  <div class="nums">${[...NUM_CH].map((c,i)=>`<span><b class="cj">${c}</b>${i+1}</span>`).join('')}</div>
+  <h3>Les Ronds</h3><p>On compte les ronds. On les appelle aussi Cercles.</p>${SUITROW(1)}
+  <h3>Les Bambous</h3><p>On compte les bâtons. Le 1 est représenté par un oiseau.</p>${SUITROW(2)}
+  <h3>Les Honneurs</h3><p>Ils n'ont pas de numéro. Quatre <b>Vents</b> : Est <span class="cj">東</span>, Sud <span class="cj">南</span>, Ouest <span class="cj">西</span>, Nord <span class="cj">北</span>. Trois <b>Dragons</b> : rouge <span class="cj">中</span>, vert <span class="cj">發</span> et blanc (un cadre vide).</p>${row([27,28,29,30,31,32,33])}
+  <p class="tip">Les noms sous les tuiles t'aident au début. Le bouton « Noms des tuiles » en haut les masque quand tu te sens prêt.</p>`,`
+  <p>Mahjong is played by four people with <b>136 tiles</b>: 34 different designs, each in <b>4 copies</b>. Three suits are numbered 1 to 9; the rest are the Honors.</p>
+  <h3>Characters</h3><p>At the top, a Chinese numeral; at the bottom, the red sign 萬 ("ten thousand").</p>${SUITROW(0)}
+  <div class="nums">${[...NUM_CH].map((c,i)=>`<span><b class="cj">${c}</b>${i+1}</span>`).join('')}</div>
+  <h3>Dots</h3><p>Count the dots. They are also called Circles.</p>${SUITROW(1)}
+  <h3>Bamboo</h3><p>Count the sticks. The 1 is drawn as a bird.</p>${SUITROW(2)}
+  <h3>Honors</h3><p>They have no number. Four <b>Winds</b>: East <span class="cj">東</span>, South <span class="cj">南</span>, West <span class="cj">西</span>, North <span class="cj">北</span>. Three <b>Dragons</b>: red <span class="cj">中</span>, green <span class="cj">發</span> and white (an empty frame).</p>${row([27,28,29,30,31,32,33])}
+  <p class="tip">The names under the tiles help you at first. The "Tile names" button at the top hides them when you feel ready.</p>`)},
+ {t:[`Les combinaisons`,`Sets`],d:[`Suite, brelan, carré et paire : les briques d'une main.`,`Run, triplet, quad and pair: the building blocks of a hand.`],html:()=>tr(`
+  <p>Pour gagner, on range ses tuiles en <b>combinaisons</b>. Il en existe trois, plus la paire.</p>
+  <h3>Suite <span>(Chow)</span></h3><p>Trois numéros qui se suivent, dans la <b>même famille</b>.</p>${row([11,12,13])}
+  <h3>Brelan <span>(Pung)</span></h3><p>Trois tuiles identiques. Les Honneurs aussi peuvent en former.</p><div class="row">${row([6,6,6])}${row([31,31,31])}</div>
+  <h3>Carré <span>(Kong)</span></h3><p>Quatre tuiles identiques. Il compte comme un brelan ; on pioche une tuile de plus pour compenser.</p>${row([20,20,20,20])}
+  <h3>Paire</h3><p>Deux tuiles identiques. La main gagnante en contient exactement une.</p>${row([28,28])}
+  <p class="warn">Pièges : pas de suite avec les Honneurs, pas de suite entre deux familles, pas de boucle (8-9-1 n'est pas une suite).</p>`,`
+  <p>To win, you arrange your tiles into <b>sets</b>. There are three kinds, plus the pair.</p>
+  <h3>Run <span>(Chow)</span></h3><p>Three numbers in a row, in the <b>same suit</b>.</p>${row([11,12,13])}
+  <h3>Triplet <span>(Pung)</span></h3><p>Three identical tiles. Honors can form them too.</p><div class="row">${row([6,6,6])}${row([31,31,31])}</div>
+  <h3>Quad <span>(Kong)</span></h3><p>Four identical tiles. It counts as a triplet; you draw one extra tile to make up for it.</p>${row([20,20,20,20])}
+  <h3>Pair</h3><p>Two identical tiles. A winning hand has exactly one.</p>${row([28,28])}
+  <p class="warn">Traps: no runs with Honors, no runs across two suits, no wrapping around (8-9-1 is not a run).</p>`)},
+ {t:[`La main gagnante`,`The winning hand`],d:[`4 combinaisons + 1 paire, et repérer les tuiles qui manquent.`,`4 sets + 1 pair, and spotting the missing tiles.`],html:()=>{
+  const ex=groupsHTML([{tiles:[1,2,3],label:KIND('chow')},{tiles:[12,13,14],label:KIND('chow')},{tiles:[24,24,24],label:KIND('pung')},{tiles:[27,27,27],label:KIND('pung')},{tiles:[33,33],label:tr('Paire','Pair')}]);
+  const ready=row([1,2,12,13,14,24,24,24,27,27,27,33,33]);
+  return tr(`
+  <p>Juste après avoir pioché, tu as <b>14 tuiles</b>. Tu gagnes quand elles forment <b>4 combinaisons + 1 paire</b> : tu annonces alors « Mahjong ! ».</p>${ex}
+  <p>Le reste du temps tu as <b>13 tuiles</b>. Quand il ne t'en manque qu'une pour gagner, ta main est <b>prête</b>. Les tuiles qui la complètent sont tes <b>attentes</b>.</p>${ready}
+  <p>Cette main attend le ${T(0,{cap:false})} 1 Caractère ou le ${T(3,{cap:false})} 4 Caractères pour finir la suite 2-3.</p>
+  <p class="tip">Une main peut parfois se découper de plusieurs façons : il suffit qu'un découpage marche.</p>`,`
+  <p>Right after drawing, you hold <b>14 tiles</b>. You win when they form <b>4 sets + 1 pair</b>: then you call "Mahjong!".</p>${ex}
+  <p>The rest of the time you hold <b>13 tiles</b>. When only one tile is missing to win, your hand is <b>ready</b>. The tiles that would complete it are your <b>waits</b>.</p>${ready}
+  <p>This hand waits for the ${T(0,{cap:false})} 1 Character or the ${T(3,{cap:false})} 4 Characters to finish the 2-3 run.</p>
+  <p class="tip">A hand can sometimes be split in several ways: one working split is enough.</p>`);}},
+ {t:[`Piocher et rejeter`,`Draw and discard`],d:[`Le tour de jeu, en solo, avec un compteur de progression.`,`The turn of play, solo, with a progress meter.`],html:()=>{
+  const ex=groupsHTML([{tiles:[13,13],label:tr('une paire','a pair')},{tiles:[21,22],label:tr('deux voisines','two neighbours')},{tiles:[2,4],label:tr('un trou à combler','a gap to fill')}]);
+  return tr(`
+  <p>La partie avance tour après tour. À ton tour :</p>
+  <ol><li><b>Pioche</b> une tuile dans le mur : tu as 14 tuiles.</li><li>Si elles forment 4 combinaisons + 1 paire : <b>Mahjong !</b></li><li>Sinon, <b>rejette</b> une tuile au centre : tu reviens à 13.</li></ol>
+  <p>Tout l'art est de bien choisir quoi rejeter. Garde les tuiles qui travaillent ensemble :</p>${ex}
+  <p>Rejette d'abord les tuiles <b>isolées</b> : un Honneur seul, puis les 1 et 9 seuls, qui ne peuvent entrer que dans une seule suite.</p>
+  <p>Ici tu joues seul, sans adversaire : juste toi et le mur. Le compteur montre combien de tuiles il te manque. Réussis un Mahjong pour terminer la leçon.</p>`,`
+  <p>The game moves turn by turn. On your turn:</p>
+  <ol><li><b>Draw</b> a tile from the wall: you hold 14 tiles.</li><li>If they form 4 sets + 1 pair: <b>Mahjong!</b></li><li>Otherwise, <b>discard</b> a tile to the centre: you are back to 13.</li></ol>
+  <p>The skill lies in choosing what to discard. Keep the tiles that work together:</p>${ex}
+  <p>Discard <b>isolated</b> tiles first: a lone Honor, then lone 1s and 9s, which fit into only one run.</p>
+  <p>Here you play alone, with no opponents: just you and the wall. The meter shows how many tiles you still need. Get one Mahjong to finish the lesson.</p>`);}},
+ {t:[`Prendre une tuile`,`Claiming a tile`],d:[`Pung, Kong, Chow, Mahjong : quand prendre une tuile rejetée.`,`Pung, Kong, Chow, Mahjong: when to take a discarded tile.`],html:()=>tr(`
+  <p>Quand un adversaire rejette une tuile, tu peux parfois la <b>prendre</b> au lieu de piocher.</p>
+  <table class="rules"><thead><tr><th>Action</th><th>Il faut…</th><th>Tuile de qui ?</th></tr></thead><tbody>
+  <tr><td><b>Mahjong</b></td><td>qu'elle complète ta main</td><td>n'importe qui</td></tr>
+  <tr><td><b>Kong</b></td><td>avoir déjà 3 exemplaires</td><td>n'importe qui</td></tr>
+  <tr><td><b>Pung</b></td><td>avoir une paire de cette tuile</td><td>n'importe qui</td></tr>
+  <tr><td><b>Chow</b></td><td>qu'elle complète une suite</td><td>seulement le joueur à ta gauche</td></tr></tbody></table>
+  <p>Le jeu tourne <b>Toi → Droite → En face → Gauche</b>. Le joueur à ta gauche est donc celui qui joue juste avant toi.</p>
+  <p>La combinaison prise est posée face visible : elle ne bougera plus. Après un Pung ou un Chow, tu rejettes une tuile sans piocher ; après un Kong, tu pioches une tuile de remplacement. Le jeu repart ensuite de toi.</p>
+  <p class="tip">Si plusieurs joueurs veulent la même tuile, Mahjong passe avant Pung et Kong, qui passent avant Chow.</p>
+  <p>Prendre accélère ta main, mais une main <b>fermée</b> (rien de posé) rapporte un bonus.</p>`,`
+  <p>When an opponent discards a tile, you can sometimes <b>claim</b> it instead of drawing.</p>
+  <table class="rules"><thead><tr><th>Action</th><th>You need…</th><th>Whose tile?</th></tr></thead><tbody>
+  <tr><td><b>Mahjong</b></td><td>it completes your hand</td><td>anyone</td></tr>
+  <tr><td><b>Kong</b></td><td>to hold 3 copies already</td><td>anyone</td></tr>
+  <tr><td><b>Pung</b></td><td>to hold a pair of that tile</td><td>anyone</td></tr>
+  <tr><td><b>Chow</b></td><td>it completes a run</td><td>only the player on your left</td></tr></tbody></table>
+  <p>Play goes <b>You → Right → Across → Left</b>. So the player on your left is the one who plays just before you.</p>
+  <p>The claimed set is laid face up: it can no longer change. After a Pung or a Chow, you discard without drawing; after a Kong, you draw a replacement tile. Play then continues from you.</p>
+  <p class="tip">If several players want the same tile, Mahjong beats Pung and Kong, which beat Chow.</p>
+  <p>Claiming speeds up your hand, but a <b>concealed</b> hand (nothing laid down) earns a bonus.</p>`)},
+ {t:[`Ta première partie`,`Your first game`],d:[`Une main complète contre trois adversaires, avec le conseiller.`,`A full hand against three opponents, with the advisor.`],game:true,html:()=>tr(`
+  <p>Ta première vraie main, contre <b>Lin</b> (à ta droite), <b>Mei</b> (en face) et <b>Bao</b> (à ta gauche). Tu es Est : tu commences. Le conseiller (cadre jaune) t'indique quoi rejeter et quand prendre une tuile ; suis-le ou fais tes propres choix. La leçon est validée à la fin de la main, que tu gagnes ou non.</p>`,`
+  <p>Your first real hand, against <b>Lin</b> (on your right), <b>Mei</b> (across) and <b>Bao</b> (on your left). You are East: you start. The advisor (yellow frame) tells you what to discard and when to claim a tile; follow it or make your own choices. The lesson is complete at the end of the hand, whether you win or not.</p>`)},
+ {t:[`Compter les points`,`Scoring`],d:[`Les fan, la valeur d'une main et qui paie.`,`Fan, the value of a hand and who pays.`],html:()=>tr(`
+  <p>Une main gagnante vaut des <b>fan</b> (bonus). Chaque fan <b>double</b> sa valeur : 0 fan = 4 points, 1 fan = 8, 2 fan = 16, 3 fan = 32…</p>${FAN_TABLE()}
+  <p><b>Qui paie ?</b> Sur une défausse, celui qui a rejeté la tuile paie toute la valeur. Si tu pioches toi-même la tuile gagnante, chacun des trois autres paie la moitié.</p>
+  <p class="tip">Ton vent dépend de ta place : le donneur est Est, puis Sud, Ouest et Nord dans le sens du jeu. Le vent du tour commence à Est.</p>
+  <p>Ces règles sont une version simplifiée du Mahjong de Hong Kong, sans fleurs ni minimum de points.</p>`,`
+  <p>A winning hand is worth <b>fan</b> (bonuses). Each fan <b>doubles</b> its value: 0 fan = 4 points, 1 fan = 8, 2 fan = 16, 3 fan = 32…</p>${FAN_TABLE()}
+  <p><b>Who pays?</b> On a discard, the player who discarded the tile pays the full value. If you draw the winning tile yourself, each of the three others pays half.</p>
+  <p class="tip">Your wind depends on your seat: the dealer is East, then South, West and North in play order. The round wind starts at East.</p>
+  <p>These rules are a simplified version of Hong Kong Mahjong, without flowers or a minimum score.</p>`)},
+ {t:[`Partie libre`,`Free play`],d:[`Enchaîne les mains et garde ton score.`,`Play hand after hand and keep your score.`],game:true,html:()=>tr(`
+  <p>Enchaîne les mains contre Lin, Mei et Bao. Ton score est gardé entre deux visites. Le donneur (Est) passe au joueur suivant quand quelqu'un d'autre que lui gagne. Coupe le conseiller quand tu veux voler de tes propres ailes.</p>
+  <p class="tip">Pour aller plus loin : le Riichi japonais ajoute l'annonce « Riichi » et exige au moins un bonus (yaku) pour gagner ; le Mahjong de Hong Kong ajoute les fleurs et souvent un minimum de 3 fan.</p>`,`
+  <p>Play hand after hand against Lin, Mei and Bao. Your score is kept between visits. The dealer (East) passes to the next player when someone other than the dealer wins. Turn the advisor off whenever you want to play on your own.</p>
+  <p class="tip">To go further: Japanese Riichi adds the "Riichi" declaration and requires at least one bonus (yaku) to win; Hong Kong Mahjong adds flowers and often a minimum of 3 fan.</p>`)}
+];
+const LT=(l,k)=>l[k][LANG==='en'?1:0];
+
+/* ======== Vues ======== */
+let cur={view:'home'};
+function route(){const m=location.hash.match(/^#lecon-([1-8])$/);
+  if(location.hash==='#partie')showFree();else if(m&&unlocked(+m[1]))showLesson(+m[1]);else showHome();updateHeader();}
+function nextLesson(){for(let i=0;i<8;i++)if(!S.done[i])return i+1;return 8;}
+let resetArmed=false;
+function showHome(){cur={view:'home'};const nx=nextLesson(),started=S.done.some(Boolean);
+  app.innerHTML=`<section class="hero"><div class="wrap">
+   <div class="hero-top"><h1>${tr('Le Mahjong, pas à pas','Mahjong, step by step')}</h1>
+    <div><p class="lead">${tr(`Le but : réunir <b>4 combinaisons et 1 paire</b> avant les trois autres joueurs. Huit leçons courtes t'y mènent, de la première tuile à une vraie partie.`,`The goal: gather <b>4 sets and 1 pair</b> before the three other players. Eight short lessons take you there, from the first tile to a real game.`)}</p>
+    <div class="row"><a class="btn pri" href="#lecon-${nx}">${started?tr(`Continuer : leçon ${nx}`,`Continue: lesson ${nx}`):tr('Commencer la leçon 1','Start lesson 1')}</a><a class="btn" href="#partie">${tr('Jouer une partie libre','Play a free game')}</a></div></div></div>
+   <div class="mat">${groupsHTML([{tiles:[10,11,12],label:KIND('chow')},{tiles:[23,24,25],label:KIND('chow')},{tiles:[4,4,4],label:KIND('pung')},{tiles:[31,31,31],label:KIND('pung')},{tiles:[26,26],label:tr('Paire','Pair')}])}
+    <p class="mat-note">${tr('Une main gagnante : 14 tuiles, 4 combinaisons et 1 paire.','A winning hand: 14 tiles, 4 sets and 1 pair.')}</p></div></div></section>
+  <section class="path"><div class="wrap"><h2>${tr('Ton parcours','Your path')}</h2><ol class="steps">${LESSONS.map((l,i)=>{const n=i+1,ok=unlocked(n),done=S.done[i];
+    const inner=`${T(i,{cap:false})}<span class="n">${tr('Leçon','Lesson')} ${n}</span><b>${LT(l,'t')}</b><p>${LT(l,'d')}</p><span class="st ${done?'ok':ok?'go':'lock'}">${done?tr('✓ Terminée','✓ Done'):ok?tr('À faire','To do'):tr('Verrouillée','Locked')}</span>`;
+    return `<li class="step">${ok?`<a href="#lecon-${n}">${inner}</a>`:`<div class="lk" aria-disabled="true">${inner}</div>`}</li>`;}).join('')}</ol>
+   <div class="foot"><span>${tr('Ta progression reste dans ce navigateur.','Your progress stays in this browser.')}</span><span>${S.all?'':`<button class="linkbtn" data-act="unlock">${tr('Je connais les bases : tout débloquer','I know the basics: unlock everything')}</button>`}<button class="linkbtn" data-act="reset">${resetArmed?tr('Clique encore pour tout effacer','Click again to erase everything'):tr('Recommencer à zéro','Start over')}</button></span></div></div></section>`;
+  document.title=tr('École de Mahjong','Mahjong School');}
+function crumbsHTML(extra){return `<nav class="crumbs"><a href="#parcours">${tr('← Parcours','← All lessons')}</a>${extra}</nav>`;}
+function showLesson(n){cur={view:'lesson',n};const l=LESSONS[n-1];
+  const nav=`<div class="lnav">${n>1?`<a class="btn" href="#lecon-${n-1}">← ${tr('Leçon','Lesson')} ${n-1}</a>`:'<span></span>'}${n<8?`<a class="btn ${S.done[n-1]?'pri':''}" ${unlocked(n+1)?`href="#lecon-${n+1}"`:'aria-disabled="true"'} id="nextBtn">${unlocked(n+1)?`${tr('Leçon','Lesson')} ${n+1} : ${LT(LESSONS[n],'t')} →`.replace(' : ',LANG==='en'?': ':' : '):tr(`Termine l'exercice pour continuer`,`Finish the exercise to continue`)}</a>`:''}</div>`;
+  const crumbs=crumbsHTML(`<span>${tr(`Leçon ${n} sur 8`,`Lesson ${n} of 8`)}</span>${S.done[n-1]?`<span>${tr('✓ Terminée','✓ Done')}</span>`:''}${l.game?'':`<button type="button" class="linkbtn toex" data-act="toex">${tr(`Aller à l'exercice ↓`,`Go to the exercise ↓`)}</button>`}`);
+  if(l.game){app.innerHTML=`<section class="lesson"><div class="wrap">${crumbs}<h1>${LT(l,'t')}</h1><div class="gintro"><div class="paper">${l.html()}</div>
+    <details class="paper"><summary>${tr('Rappel des règles','Rules reminder')}</summary>${RECAP()}</details></div><div id="board"></div>${nav}</div></section>`;
+    ensureGame(n);renderBoard();}
+  else{app.innerHTML=`<section class="lesson"><div class="wrap">${crumbs}<h1>${LT(l,'t')}</h1><div class="lgrid"><article class="paper">${l.html()}</article><div class="practice" id="ex"></div></div>${nav}</div></section>`;
+    if(n===4){if(!SOLO.hand)SOLO.start();}else if(!Q[n])Q[n]=new Quiz(...QUIZ[n]);
+    renderEx();}
+  document.title=`${LT(l,'t')} · ${tr('École de Mahjong','Mahjong School')}`;}
+function showFree(){cur={view:'lesson',n:8,free:true};
+  app.innerHTML=`<section class="lesson"><div class="wrap">${crumbsHTML(`<span>${tr('Hors leçons · ton score est gardé entre deux visites','Outside the lessons · your score is kept between visits')}</span>`)}<h1>${tr('Partie libre','Free play')}</h1>
+   <div class="gintro"><div class="paper"><p>${tr(`Joue autant de mains que tu veux contre Lin (à ta droite), Mei (en face) et Bao (à ta gauche), sans passer par les leçons. Le conseiller se coupe dans les réglages de la table ; l'aide-mémoire en haut rappelle toutes les règles.`,`Play as many hands as you like against Lin (on your right), Mei (across) and Bao (on your left), without going through the lessons. You can turn the advisor off in the table settings; the cheat sheet at the top recalls all the rules.`)}</p></div>
+   <details class="paper"><summary>${tr('Rappel des règles','Rules reminder')}</summary>${RECAP()}</details></div><div id="board"></div></div></section>`;
+  ensureGame(8);renderBoard();document.title=tr('Partie libre · École de Mahjong','Free play · Mahjong School');}
+function lessonDone(n){if(S.done[n-1])return;S.done[n-1]=1;save();updateHeader();
+  const b=$('#nextBtn');if(b&&n<8){b.setAttribute('href',`#lecon-${n+1}`);b.removeAttribute('aria-disabled');b.classList.add('pri');b.textContent=`${tr('Leçon','Lesson')} ${n+1}${tr(' : ',': ')}${LT(LESSONS[n],'t')} →`;}}
+
+/* --- rendu d'un quiz --- */
+function renderEx(){keepFocus(renderEx0);}
+function renderEx0(){const n=cur.n,el=$('#ex');if(!el)return;if(n===4)return renderSolo0();
+  const z=Q[n],q=z.q,v=q.view(),ans=z.ans!==null;
+  const pips=`<div class="pips" aria-label="${tr(`${z.got} bonnes réponses sur ${z.need}`,`${z.got} correct answers out of ${z.need}`)}">${[...Array(z.need)].map((_,i)=>`<i class="${i<z.got?'on':''}"></i>`).join('')}</div>`;
+  const optCls=o=>{if(!ans)return '';const good=q.multi?q.correct.has(o.id):o.id===q.correct;const chosen=q.multi?z.sel.has(o.id):o.id===z.ans;return good?'good':chosen?'bad':'';};
+  el.innerHTML=`<div class="ex"><div class="exhead"><b>${tr('Exercice','Exercise')} · ${Math.min(z.got,z.need)}/${z.need} ${tr('bonnes réponses','correct answers')}</b>${pips}</div>
+   <p class="prompt">${v.prompt}</p><div class="qbody">${v.body}</div>
+   <div class="opts">${v.opts.map(o=>`<button type="button" class="opt ${optCls(o)}" data-act="ans" data-id="${o.id}" ${q.multi&&!ans?`aria-pressed="${z.sel.has(o.id)}"`:''} ${ans?'disabled':''}>${o.label}</button>`).join('')}</div>
+   ${q.multi&&!ans?`<div class="exfoot"><button type="button" class="btn pri" data-act="validate" ${z.sel.size?'':'disabled'}>${tr('Valider','Check')}</button><span class="lbl">${tr('Choisis toutes les actions possibles, ou « Rien ».','Pick every possible action, or "Nothing".')}</span></div>`:''}
+   ${ans?`<div class="fb ${z.right?'good':'bad'}"><b>${z.right?tr('Juste !','Correct!'):tr('Pas tout à fait.','Not quite.')}</b>${v.explain}</div><div class="exfoot"><button type="button" class="btn pri" data-act="nextq">${tr('Question suivante','Next question')}</button></div>`:''}
+   ${S.done[n-1]?`<div class="donebar"><span>${tr(`Leçon terminée. Tu peux continuer à t'entraîner.`,`Lesson complete. You can keep practising.`)}</span>${n<8?`<a class="btn" href="#lecon-${n+1}">${tr('Leçon','Lesson')} ${n+1} →</a>`:''}</div>`:''}</div>`;}
+function answer(id){const n=cur.n,z=Q[n],q=z.q;if(z.ans!==null)return;
+  if(q.multi){if(id==='rien')z.sel=new Set(z.sel.has('rien')?[]:['rien']);else{z.sel.delete('rien');z.sel.has(id)?z.sel.delete(id):z.sel.add(id);}renderEx();return;}
+  z.ans=id;z.right=id===q.correct;if(z.right)z.got++;if(z.got>=z.need)lessonDone(n);renderEx();}
+function validate(){const n=cur.n,z=Q[n],q=z.q;if(z.ans!==null||!z.sel.size)return;
+  z.ans='multi';z.right=z.sel.size===q.correct.size&&[...z.sel].every(x=>q.correct.has(x));if(z.right)z.got++;if(z.got>=z.need)lessonDone(n);renderEx();}
+
+/* --- leçon 4 : solo --- */
+const SOLO={start(){const w=[];for(let t=0;t<34;t++)for(let k=0;k<4;k++)w.push(t);this.wall=shuffle(w);this.hand=sortT(this.wall.splice(0,13));this.disc=[];this.turns=0;this.won=false;this.sel=null;this.busy=false;this.draw();},
+  draw(){if(!this.wall.length){this.start();return;}this.drawn=this.wall.shift();this.hand.push(this.drawn);this.turns++;},
+  discard(t){if(this.won||this.busy)return;removeOne(this.hand,t);sortT(this.hand);this.disc.push(t);this.drawn=null;this.sel=null;this.busy=true;renderSolo();
+    setTimeout(()=>{this.busy=false;this.draw();if(cur.view==='lesson'&&cur.n===4)renderSolo();},DELAYS[S.speed]*0.5);}};
+function handItems(hand,drawn,sel,hint,act){const ts=hand.slice();if(drawn!==null&&drawn!==undefined)removeOne(ts,drawn);sortT(ts);let hinted=false;
+  const items=ts.map((t,i)=>{const h=hint===t&&!hinted&&(drawn!==hint);if(h)hinted=true;return T(t,{act,k:i,cls:(sel===i?'sel ':'')+(h?'hint':'')});});
+  if(drawn!==null&&drawn!==undefined)items.push(T(drawn,{act,k:ts.length,cls:'drawn '+(sel===ts.length?'sel ':'')+(hint===drawn?'hint':'')}));
+  return {html:items.join(''),list:drawn!==null&&drawn!==undefined?[...ts,drawn]:ts};}
+function renderSolo(){keepFocus(renderSolo0);}
+function renderSolo0(){const el=$('#ex');if(!el)return;const s=SOLO,c=cnt(s.hand),sh=shanten(c,0),can=s.drawn!==null&&!s.won&&!s.busy;
+  const adv=S.adv&&can?discardAdvice(s.hand,0,cnt(s.disc)):null;
+  const h=handItems(s.hand,s.drawn,s.sel,adv&&adv.best,can?'spick':null);s.list=h.list;
+  el.innerHTML=`<div class="ex"><div class="exhead"><b>${tr('Entraînement solo · tour','Solo practice · turn')} ${s.turns}</b><span class="lbl">${tr(`${s.wall.length} tuiles dans le mur`,`${s.wall.length} tiles in the wall`)}</span></div>
+   ${meterHTML(sh)}
+   <p class="status">${s.won?tr(`Mahjong en ${plural(s.turns,'tour')} ! Bravo.`,`Mahjong in ${plural(s.turns,'turn')}! Well done.`):s.busy?tr('Tu pioches…','Drawing…'):tr(`Tu as pioché ${tName(s.drawn)}. Touche une tuile pour la choisir, puis touche-la encore pour la rejeter.`,`You drew ${tName(s.drawn)}. Tap a tile to select it, then tap it again to discard it.`)}</p>
+   <div class="hand">${h.html}</div>
+   <div class="acts">${isComplete(c)&&!s.won?`<button type="button" class="btn gold" data-act="stsumo">${MJ()}</button>`:''}
+    ${!s.won?`<button type="button" class="btn pri" data-act="sdisc" ${s.sel===null||!can?'disabled':''}>${tr('Rejeter la tuile choisie','Discard selected tile')}</button>`:''}
+    <button type="button" class="chip" data-act="adv" aria-pressed="${S.adv}">${tr('Conseiller','Advisor')}</button>
+    <button type="button" class="btn" data-act="snew">${tr('Nouvelle donne','New deal')}</button></div>
+   ${adv?`<div class="advice">${adv.html}</div>`:''}
+   ${s.won?`<div class="fb good"><b>${MJ()}</b>${tr('Voici ta main rangée :','Here is your hand, sorted:')}${groupsHTML(decompGroups(c))}</div>`:''}
+   ${s.disc.length?`<p class="lbl">${tr('Tes tuiles rejetées :','Your discards:')}</p><div class="minipool">${s.disc.map(t=>T(t,{cap:false})).join('')}</div>`:''}
+   ${S.done[3]?`<div class="donebar"><span>${tr('Leçon terminée.','Lesson complete.')}</span><a class="btn" href="#lecon-5">${tr('Leçon','Lesson')} 5 →</a></div>`:''}</div>`;}
+
+/* ======== Parties à 4 ======== */
+const GAMES={};
+function ensureGame(n){if(GAMES[n])return;const cfg=n===8&&S.free?S.free:{dealer:0,rot:0,scores:[500,500,500,500]};newGame(n,cfg);}
+function newGame(n,cfg){if(GAMES[n])GAMES[n].g.dead=true;
+  const g=new Game(Object.assign({humanSeat:0,delay:DELAYS[S.speed],onChange:()=>{const G=GAMES[n];if(G&&G.g===g){if(!(g.turn===0&&g.phase==='discard'))G.sel=null;if(cur.view==='lesson'&&cur.n===n)renderBoard();}},
+    onEnd:()=>{if(n===8){S.free=Object.assign(g.nextConfig(),{hands:((S.free&&S.free.hands)||0)+1});save();}if(!(n===8&&cur.free))lessonDone(n);const G=GAMES[n];if(G)G.showRes=true;if(cur.view==='lesson'&&cur.n===n)renderBoard();}},cfg));
+  GAMES[n]={g,sel:null,showRes:false};g.start();}
+function oppHTML(g,s){const p=g.P[s],w=g.wind(s);
+  return `<div class="opp o${s} ${g.turn===s&&!g.result?'on-turn':''}"><div class="who"><b>${nm(g,s)}</b><span class="wind"><span class="cj">${WIND_CH[w]}</span>${windName(w)}</span><span class="rel">${REL()[s]}</span></div>
+   <div class="backs" aria-label="${tr(`${p.hand.length} tuiles cachées`,`${p.hand.length} hidden tiles`)}">${BACK.repeat(p.hand.length)}</div>
+   ${p.melds.length?`<div class="omelds">${p.melds.map(m=>`<span class="gt" title="${KIND(m.kind)}">${m.tiles.map(t=>T(t,{cap:false})).join('')}</span>`).join('')}</div>`:''}</div>`;}
+function poolHTML(g,s){const p=g.P[s],lastIdx=g.last&&g.last.from===s&&g.phase!=='discard'?p.discards.length-1:-1;
+  return `<div class="pool q${s} ${g.turn===s&&!g.result?'on-turn':''}"><span class="pl">${s===0?tr('Tes rejets','Your discards'):nm(g,s)}</span><div class="pt">${p.discards.map((t,i)=>T(t,{cap:false,cls:i===lastIdx?'last':''})).join('')}</div></div>`;}
+function renderBoard(){keepFocus(renderBoard0);}
+function renderBoard0(){const n=cur.n,G=GAMES[n],el=$('#board');if(!G||!el)return;const g=G.g,me=g.P[0];
+  const myTurn=g.turn===0&&g.phase==='discard'&&!g.result,op=g.selfOptions(0),vis=g.visible();
+  let adv=null,advTxt='';
+  if(S.adv&&!g.result){
+    if(myTurn){adv=discardAdvice(me.hand,me.melds.length,vis);advTxt=adv.html;}
+    else if(g.phase==='claim-wait'){const P=g.pending,a=adviseClaim(g,0,P.t,P.opts),why=[],n1=tName(P.t);
+      if(P.opts.ron)why.push(tr(`${n1} complète ta main.`,`${n1} completes your hand.`));
+      if(P.opts.kong)why.push(tr(`Tu as déjà trois ${n1} : Kong possible.`,`You already hold three ${n1}: Kong possible.`));else if(P.opts.pung)why.push(tr(`Tu as une paire de ${n1} : Pung possible (depuis n'importe qui).`,`You hold a pair of ${n1}: Pung possible (from anyone).`));
+      if(P.opts.chows.length)why.push(tr(`Elle complète une suite et vient du joueur à ta gauche : Chow possible.`,`It completes a run and comes from the player on your left: Chow possible.`));
+      const lbl={ron:MJ(),pung:'Pung',kong:'Kong',chow:'Chow'}[a.act];
+      advTxt=`<b class="h">${tr('Conseil','Advice')}</b>${why.join(' ')} ${a.act==='ron'?tr(`Prends-la : <b>Mahjong !</b>`,`Take it: <b>Mahjong!</b>`):a.act==='pass'?tr(`Je te conseille de <b>passer</b> : la prendre ne ferait pas avancer ta main, et une main fermée vaut 1 fan de plus.`,`I suggest you <b>pass</b>: taking it would not improve your hand, and a concealed hand is worth 1 extra fan.`)
+        :tr(`Je te conseille <b>${lbl}</b> : ta main avancerait (${a.s1===0?'elle serait prête':`il manquerait ${a.s1+1} tuiles`} au lieu de ${a.s0+1}).`,`I suggest <b>${lbl}</b>: your hand would improve (${a.s1===0?'it would be ready':`${a.s1+1} tiles missing`} instead of ${a.s0+1}).`)}`;}
+    else{const c=cnt(me.hand),s=shanten(c,me.melds.length);let extra='';
+      if(g.last&&g.last.from!==0&&g.last.from!==3&&g.phase==='claim'&&chowPossible(c,g.last.t))extra=' <br>'+tr(`${nm(g,g.last.from)} a rejeté ${tName(g.last.t)} : elle irait dans une de tes suites, mais le Chow n'est permis que sur la tuile du joueur à ta gauche (Bao).`,`${nm(g,g.last.from)} discarded ${tName(g.last.t)}: it would fit one of your runs, but Chow is only allowed on the tile of the player on your left (Bao).`);
+      advTxt=`<b class="h">${tr('Pendant que les autres jouent','While the others play')}</b>${s===0?tr('Ta main est prête. Tu attends : ','Your hand is ready. You are waiting for: ')+waitsOf(c).map(t=>T(t,{cap:false})+' '+tName(t)).join(', ')+'.':tr(`Il te manque ${s+1} tuiles. Observe ce que les autres rejettent.`,`You need ${s+1} more tiles. Watch what the others discard.`)}${extra}`;}}
+  const h=handItems(me.hand,myTurn?me.drawn:null,G.sel,adv&&adv.best,myTurn?'gpick':null);G.list=h.list;
+  let status,acts='';
+  if(g.result)status=g.result.type==='draw'?tr('Égalité : le mur est vide.','Draw: the wall is empty.'):g.result.seat===0?tr('Mahjong ! Tu as gagné cette main.','Mahjong! You won this hand.'):tr(`${nm(g,g.result.seat)} a gagné cette main.`,`${nm(g,g.result.seat)} won this hand.`);
+  else if(myTurn){status=me.drawn!==null?tr(`À toi ! Tu as pioché ${tName(me.drawn)}. Touche une tuile pour la choisir, touche-la encore pour la rejeter.`,`Your turn! You drew ${tName(me.drawn)}. Tap a tile to select it, tap it again to discard it.`):tr(`À toi : rejette une tuile.`,`Your turn: discard a tile.`);
+    if(op.tsumo)acts+=`<button type="button" class="btn gold" data-act="gtsumo">${MJ()}</button>`;
+    for(const k of op.kongs)acts+=`<button type="button" class="btn" data-act="gkong" data-t="${k.t}">Kong ${T(k.t,{cap:false})}</button>`;
+    acts+=`<button type="button" class="btn pri" data-act="gdisc" ${G.sel===null?'disabled':''}>${tr('Rejeter la tuile choisie','Discard selected tile')}</button>`;}
+  else if(g.phase==='claim-wait'){const P=g.pending;status=tr(`${nm(g,P.from)} (${REL()[P.from]}) rejette ${tName(P.t)}. Veux-tu la prendre ?`,`${nm(g,P.from)} (${REL()[P.from]}) discards ${tName(P.t)}. Do you want to claim it?`);
+    if(P.opts.ron)acts+=`<button type="button" class="btn gold" data-act="gclaim" data-type="ron">${MJ()}</button>`;
+    if(P.opts.kong)acts+=`<button type="button" class="btn" data-act="gclaim" data-type="kong">Kong</button>`;
+    if(P.opts.pung)acts+=`<button type="button" class="btn" data-act="gclaim" data-type="pung">Pung</button>`;
+    for(const ch of P.opts.chows)acts+=`<button type="button" class="btn" data-act="gclaim" data-type="chow" data-a="${ch[0]}" data-b="${ch[1]}">Chow ${sortT([ch[0],ch[1],P.t]).map(t=>T(t,{cap:false})).join('')}</button>`;
+    acts+=`<button type="button" class="btn pri" data-act="gpass">${tr('Passer','Pass')}</button>`;}
+  else status=g.phase==='claim'&&g.last?(g.last.from===0?tr(`Tu viens de rejeter ${tName(g.last.t)}.`,`You just discarded ${tName(g.last.t)}.`):tr(`${nm(g,g.last.from)} rejette ${tName(g.last.t)}.`,`${nm(g,g.last.from)} discards ${tName(g.last.t)}.`)):tr(`${nm(g,g.turn)} réfléchit…`,`${nm(g,g.turn)} is thinking…`);
+  if(g.result)acts+=`<button type="button" class="btn pri" data-act="gres">${tr('Voir le résultat','See the result')}</button>`;
+  const logs=g.logs.slice(-7).reverse();
+  el.innerHTML=`<div class="board"><div class="tbl">${oppHTML(g,2)}${oppHTML(g,3)}${oppHTML(g,1)}
+    <div class="center">${poolHTML(g,2)}${poolHTML(g,3)}<div class="info"><span class="wl">${g.wall.length}</span><span>${tr('tuiles dans le mur','tiles in the wall')}</span><span>${tr('Vent du tour :','Round wind:')} <span class="cj">${WIND_CH[g.roundWind]}</span> ${windName(g.roundWind)}</span><span class="dir">${tr('Sens du jeu','Play direction')} ↺</span></div>${poolHTML(g,1)}${poolHTML(g,0)}</div>
+    <div class="me ${myTurn||g.phase==='claim-wait'?'on-turn':''}"><div class="who"><b>${nm(g,0)}</b><span class="wind"><span class="cj">${WIND_CH[g.wind(0)]}</span>${windName(g.wind(0))}</span></div>
+     ${me.melds.length?`<div class="mymelds">${groupsHTML(me.melds.map(m=>({tiles:m.tiles,label:KIND_OPEN(m.kind,m.concealed),open:!m.concealed})),{cap:false})}</div>`:''}
+     <div class="hand">${h.html}</div><p class="status" aria-live="polite">${status}</p><div class="acts">${acts}</div>
+     ${S.adv&&!g.result?meterHTML(shanten(cnt(me.hand),me.melds.length)):''}</div></div>
+   <aside class="side">${advTxt?`<div class="advice">${advTxt}</div>`:''}
+    <div class="card"><h3>${tr('Réglages','Settings')}</h3><div class="row"><button type="button" class="chip" data-act="adv" aria-pressed="${S.adv}">${tr('Conseiller','Advisor')}</button><button type="button" class="chip" data-act="speed">${tr('Vitesse :','Speed:')} ${speedName(S.speed)}</button></div>
+     <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="gnew">${n===8?tr('Nouvelle partie (scores à 500)','New game (reset to 500)'):tr('Rejouer une main','Replay a hand')}</button></div></div>
+    <div class="card"><h3>${tr('Points','Scores')}</h3><div class="scores">${[0,1,2,3].map(s=>`<div><span>${nm(g,s)} · <span class="cj">${WIND_CH[g.wind(s)]}</span></span><span class="pts">${g.scores[s]}</span></div>`).join('')}</div></div>
+    <div class="card"><h3>${tr('Ce qui vient de se passer','What just happened')}</h3><ul class="log">${logs.map(x=>`<li>${logTxt(x,g)}</li>`).join('')}</ul></div></aside></div>`;
+  if(G.showRes&&g.result)showResult(n);}
+function showResult(n){const G=GAMES[n],g=G.g,r=g.result;G.showRes=false;let body;
+  if(r.type==='draw')body=`<h2>${tr('Égalité','Draw')}</h2><p>${tr(`Le mur est vide et personne n'a complété sa main. Personne ne paie ; le donneur garde sa place.`,`The wall is empty and nobody completed their hand. Nobody pays; the dealer keeps their seat.`)}</p>`;
+  else{const p=g.P[r.seat],sc=r.score,W=nm(g,r.seat),F=r.from!=null?nm(g,r.from):'';
+    const how=r.self?(r.seat===0?tr('Tu as pioché toi-même la tuile gagnante','You drew the winning tile yourself'):tr(`${W} a pioché la tuile gagnante`,`${W} drew the winning tile`))
+      :(r.from===0?tr(`${W} a gagné avec la tuile que tu as rejetée`,`${W} won with the tile you discarded`):r.seat===0?tr(`Tu as gagné avec la tuile rejetée par ${F}`,`You won with the tile discarded by ${F}`):tr(`Tuile gagnante rejetée par ${F}`,`Winning tile discarded by ${F}`));
+    body=`<h2>${r.seat===0?tr('Mahjong ! Tu gagnes','Mahjong! You win'):tr(`Mahjong pour ${W}`,`Mahjong for ${W}`)}</h2>
+    <p>${how}${tr(' : ',': ')}${T(r.tile,{cap:false})} ${tName(r.tile)}.</p>
+    ${groupsHTML(decompGroups(cnt(p.hand),p.melds),{cap:false})}
+    <table class="rules"><tbody>${sc.fans.length?sc.fans.map(f=>`<tr><td>${fanName(f)}</td><td class="num">${f[1]} fan</td></tr>`).join(''):`<tr><td>${tr('Aucun bonus (main « poulet »)','No bonus ("chicken hand")')}</td><td class="num">0 fan</td></tr>`}
+    <tr><td><b>Total</b> · ${tr('valeur','value')} 4 × 2<sup>${Math.min(sc.total,8)}</sup></td><td class="num">${r.value} points</td></tr></tbody></table>
+    <p>${r.self?tr('Chacun des trois autres paie la moitié de la valeur.','Each of the three others pays half the value.'):tr(`${F} paie toute la valeur.`,`${F} pays the full value.`)}</p>
+    <div class="pay">${[0,1,2,3].map(s=>`<div>${nm(g,s)}<b class="${r.pay[s]>0?'plus':r.pay[s]<0?'minus':''}">${r.pay[s]>0?'+':''}${r.pay[s]}</b>${g.scores[s]} pts</div>`).join('')}</div>`;}
+  const after=n===6&&!cur.free?`<div class="row"><a class="btn pri" href="#lecon-7" data-act="close">${tr('Leçon 7 : Compter les points →','Lesson 7: Scoring →')}</a><button type="button" class="btn" data-act="gnew">${tr('Rejouer une main','Replay a hand')}</button><button type="button" class="btn" data-act="close">${tr('Revoir la table','Back to the table')}</button></div>`
+    :`<div class="row"><button type="button" class="btn pri" data-act="gnext">${tr('Main suivante','Next hand')}</button><button type="button" class="btn" data-act="close">${tr('Revoir la table','Back to the table')}</button></div>`;
+  openDlg(`<div class="paper dlg" role="dialog" aria-modal="true" aria-label="${tr('Résultat de la main','Hand result')}">${body}${n===6?`<p class="tip">${tr(`Leçon terminée ! Tu connais maintenant le déroulement complet d'une main.`,`Lesson complete! You now know how a full hand plays out.`)}</p>`:''}${after}</div>`);}
+function openDlg(html){ovl.innerHTML=`<div class="ovl" data-act="bg">${html}</div>`;const b=ovl.querySelector('.btn');if(b)b.focus();}
+function closeDlg(){ovl.innerHTML='';}
+function showHelp(){openDlg(`<div class="paper dlg help" role="dialog" aria-modal="true" aria-label="${tr('Aide-mémoire','Cheat sheet')}"><button type="button" class="btn close" data-act="close">${tr('Fermer','Close')}</button><h2>${tr('Aide-mémoire','Cheat sheet')}</h2>
+  <h3>${tr('Les tuiles','The tiles')}</h3>${SUITROW(0)}${SUITROW(1)}${SUITROW(2)}${row([27,28,29,30,31,32,33])}
+  <h3>${tr('Gagner','Winning')}</h3><p>${tr(`4 combinaisons + 1 paire. Combinaisons : suite (3 numéros qui se suivent, même famille), brelan (3 identiques), carré (4 identiques).`,`4 sets + 1 pair. Sets: run (3 numbers in a row, same suit), triplet (3 identical), quad (4 identical).`)}</p>
+  <h3>${tr('Un tour','A turn')}</h3><p>${tr(`Pioche une tuile, puis rejette-en une. Tu as 13 tuiles entre deux tours.`,`Draw a tile, then discard one. You hold 13 tiles between turns.`)}</p>
+  <h3>${tr('Prendre une tuile rejetée','Claiming a discard')}</h3><p>${tr(`Mahjong, Kong, Pung : depuis n'importe qui. Chow : seulement depuis le joueur à ta gauche. Priorité : Mahjong, puis Pung/Kong, puis Chow.`,`Mahjong, Kong, Pung: from anyone. Chow: only from the player on your left. Priority: Mahjong, then Pung/Kong, then Chow.`)}</p>
+  <h3>Fan</h3>${FAN_TABLE()}<p>${tr(`Valeur = 4 × 2<sup>fan</sup>. Sur défausse, le fautif paie tout ; en piochant soi-même, les trois autres paient chacun la moitié.`,`Value = 4 × 2<sup>fan</sup>. On a discard, the discarder pays everything; on a self-drawn win, the three others each pay half.`)}</p></div>`);}
+
+/* --- langue --- */
+function setLang(l){if(l===LANG)return;LANG=S.lang=l;save();closeDlg();updateHeader();rerender();}
+
+/* --- événements --- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='bg'&&e.target!==el)return;
+  switch(a){
+   case 'bg':case 'close':closeDlg();break;
+   case 'help':showHelp();break;
+   case 'lang':setLang(el.dataset.l);break;
+   case 'toex':{const x=$('#ex');if(x)x.scrollIntoView({behavior:'smooth',block:'start'});break;}
+   case 'caps':S.caps=!S.caps;save();updateHeader();rerender();break;
+   case 'unlock':S.all=true;save();showHome();break;
+   case 'reset':if(!resetArmed){resetArmed=true;showHome();setTimeout(()=>{resetArmed=false;},4000);}else{resetArmed=false;Object.assign(S,{done:[0,0,0,0,0,0,0,0],all:false,free:null});save();for(const k in Q)delete Q[k];for(const k in GAMES){GAMES[k].g.dead=true;delete GAMES[k];}SOLO.hand=null;showHome();updateHeader();}break;
+   case 'ans':answer(el.dataset.id);break;
+   case 'validate':validate();break;
+   case 'nextq':Q[cur.n].next();renderEx();break;
+   case 'adv':S.adv=!S.adv;save();rerender();break;
+   case 'speed':S.speed=(S.speed+1)%3;save();for(const k in GAMES)GAMES[k].g.o.delay=DELAYS[S.speed];rerender();break;
+   case 'spick':{const k=+el.dataset.k;if(SOLO.sel===k)SOLO.discard(SOLO.list[k]);else{SOLO.sel=k;renderSolo();}break;}
+   case 'sdisc':if(SOLO.sel!==null)SOLO.discard(SOLO.list[SOLO.sel]);break;
+   case 'stsumo':if(isComplete(cnt(SOLO.hand))){SOLO.won=true;lessonDone(4);renderSolo();}break;
+   case 'snew':SOLO.start();renderSolo();break;
+   case 'gpick':{const G=GAMES[cur.n],k=+el.dataset.k;if(G.sel===k){G.sel=null;G.g.humanDiscard(G.list[k]);}else{G.sel=k;renderBoard();}break;}
+   case 'gdisc':{const G=GAMES[cur.n];if(G.sel!==null){const t=G.list[G.sel];G.sel=null;G.g.humanDiscard(t);}break;}
+   case 'gtsumo':GAMES[cur.n].g.humanTsumo();break;
+   case 'gkong':GAMES[cur.n].g.humanKong(+el.dataset.t);break;
+   case 'gclaim':{const d={type:el.dataset.type};if(d.type==='chow')d.tiles=[+el.dataset.a,+el.dataset.b];GAMES[cur.n].g.humanClaim(d);break;}
+   case 'gpass':GAMES[cur.n].g.humanClaim(null);break;
+   case 'gres':showResult(cur.n);break;
+   case 'gnew':closeDlg();newGame(cur.n,{dealer:0,rot:0,scores:[500,500,500,500]});if(cur.n===8){S.free=null;save();}renderBoard();break;
+   case 'gnext':{closeDlg();const g=GAMES[cur.n].g;newGame(cur.n,g.nextConfig());renderBoard();break;}
+  }});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ovl.innerHTML)closeDlg();});
+function rerender(){if(cur.view==='home')showHome();else if(cur.free)showFree();else if(LESSONS[cur.n-1].game){const y=window.scrollY;showLesson(cur.n);window.scrollTo(0,y);}
+  else{const a=app.querySelector('article.paper');if(a&&cur.view==='lesson'){const y=window.scrollY;showLesson(cur.n);window.scrollTo(0,y);}}}
+window.addEventListener('hashchange',()=>{closeDlg();route();window.scrollTo(0,0);});
+route();
+
+}
+</script>
+</body>
+</html>
