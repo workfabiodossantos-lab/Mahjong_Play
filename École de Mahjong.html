@@ -90,7 +90,7 @@ button.tw:hover .tile{transform:translateY(-6%)}
 .mat-note{text-align:center;margin:16px 0 0;color:var(--onm);font-size:15px}
 .path{padding-block:34px 60px}
 .path h2{margin-bottom:16px}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .step a,.step div.lk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;height:100%;padding:16px;border-radius:16px;background:var(--paper);color:var(--ink);text-decoration:none;transition:transform .15s}
 .step a:hover{transform:translateY(-3px)}
 .step .tw{--tw:42px;grid-row:span 4}
@@ -163,6 +163,25 @@ table.rules{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
 .seats{width:160px;height:120px;display:block}
 .seats text{font:700 12px Figtree,sans-serif}
 .lbl{font-size:14px;font-weight:700;color:var(--onm);margin:6px 0 0}
+/* mise en place */
+.setup{margin:14px 0;padding:14px;border-radius:16px;background:linear-gradient(180deg,var(--felt3),var(--felt2));color:var(--on)}
+.setup h3{color:var(--on);margin-top:10px}
+.setup p{font-size:15.5px}
+.setup .btn{color:var(--on);border-color:rgba(255,255,255,.35)}.setup .btn:hover{background:rgba(255,255,255,.08)}
+.setup .btn.pri{color:#fff8f0;border-color:var(--red)}
+.sdots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sdot{min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:transparent;color:var(--onm);font:600 13.5px Figtree,sans-serif;cursor:pointer}
+.sdot.on{background:var(--gold);border-color:var(--gold);color:#2a2105}
+.sfig{max-width:420px;margin:0 auto}
+.setupfig{display:block;width:100%;height:auto}
+.setupfig .stk{fill:#1b8a60;stroke:#0d5a40;stroke-width:.8;transition:opacity .3s}
+.setupfig .stk.gone{opacity:.12}
+.setupfig .stk.dead{fill:#c2352b;stroke:#7d1d17}
+.setupfig .sl{font:700 15px Figtree,sans-serif}
+.setupfig .ml{font:600 16px Figtree,sans-serif;fill:#dbe9e1}
+.setupfig .big{font:800 26px Figtree,sans-serif;fill:#fff}
+.setupfig .pkt{transition:transform .38s ease}
+@media(prefers-reduced-motion:reduce){.setupfig .pkt,.setupfig .stk{transition:none}}
 /* compteur */
 .meter{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0 6px}
 .meter span{text-align:center;font-size:12.5px;font-weight:700;padding:6px 2px;border-radius:7px;background:rgba(0,0,0,.22);color:var(--onm);white-space:nowrap}
@@ -238,7 +257,7 @@ details.paper summary{cursor:pointer;font-weight:700;min-height:28px}
 .dlg .close{float:right}
 .help h3{margin-top:22px}
 @media(max-width:1050px){.board{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .advice{grid-column:1/-1}}
-@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.lgrid{grid-template-columns:minmax(0,1fr)}.toex{display:inline}.hero-top{grid-template-columns:minmax(0,1fr)}.gintro{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
   .tbl{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"o3 o2 o1" "c c c" "me me me";gap:8px;padding:8px;border-radius:18px}
@@ -379,13 +398,16 @@ class Game{
   changed(){this.o.onChange(this);}
   start(){const w=[];for(let t=0;t<34;t++)for(let k=0;k<4;k++)w.push(t);this.wall=shuffle(w);
     this.P=[0,1,2,3].map(s=>({seat:s,hand:[],melds:[],discards:[],drawn:null}));
-    for(let r=0;r<13;r++)for(let k=0;k<4;k++)this.P[(this.dealer+k)%4].hand.push(this.wall.shift());
+    this.dice=[1+rnd(6),1+rnd(6)];const tot=this.dice[0]+this.dice[1];this.breakSeat=(this.dealer+(tot-1)%4)%4;
+    this.deadWall=this.wall.splice(-14);
+    for(let r=0;r<3;r++)for(let k=0;k<4;k++)for(let i=0;i<4;i++)this.P[(this.dealer+k)%4].hand.push(this.wall.shift());
+    for(let k=0;k<4;k++)this.P[(this.dealer+k)%4].hand.push(this.wall.shift());
     this.P.forEach(p=>sortT(p.hand));this.result=null;this.pending=null;this.last=null;this.claims={};this.turn=this.dealer;
-    this.log({k:'new',s:this.dealer});
+    this.log({k:'new',s:this.dealer});this.log({k:'dice',s:this.dealer,d:this.dice,w:this.breakSeat});
     this.draw(this.dealer,false);}
   draw(s,repl){if(this.result)return;
     if(!this.wall.length)return this.endDraw();
-    const t=repl?this.wall.pop():this.wall.shift();const p=this.P[s];p.hand.push(t);p.drawn=t;this.turn=s;this.phase='discard';this.last=null;
+    let t;if(repl){t=this.deadWall.pop();this.deadWall.unshift(this.wall.pop());}else t=this.wall.shift();const p=this.P[s];p.hand.push(t);p.drawn=t;this.turn=s;this.phase='discard';this.last=null;
     if(repl)this.log({k:'repl',s});
     this.changed();if(s!==this.human)this.later(()=>this.botTurn(s),this.o.delay);}
   selfOptions(s){const p=this.P[s];const none={tsumo:false,kongs:[]};
@@ -512,8 +534,9 @@ const tr=(fr,en)=>LANG==='en'?en:fr;
 
 /* --- état, langue et sauvegarde --- */
 const KEY='mj-ecole-v1';
-const S={done:[0,0,0,0,0,0,0,0],all:false,caps:true,adv:true,speed:1,free:null,lang:null};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d);if(!S.lang)S.lang='fr';}}catch(e){}
+const NL=9,SOLO_N=5,FIRST_N=7,FREE_N=9;
+const S={done:[0,0,0,0,0,0,0,0,0],all:false,caps:true,adv:true,speed:1,free:null,lang:null};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d);if(!S.lang)S.lang='fr';if(S.done.length===8)S.done.splice(3,0,S.done.slice(3).some(Boolean)?1:0);}}catch(e){}
 if(!S.lang){let nl='fr';try{nl=/^fr/i.test(navigator.language||'fr')?'fr':'en';}catch(e){}S.lang=nl;}
 LANG=S.lang;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -556,12 +579,13 @@ function logTxt(e,g){const me=e.s===0,N=nm(g,e.s),F=e.from!=null?nm(g,e.from):''
    case 'kong':return me?tr(`Tu fais Kong de ${tName(e.t)}.`,`You declare a Kong of ${tName(e.t)}.`):tr(`${N} fait Kong de ${tName(e.t)}.`,`${N} declares a Kong of ${tName(e.t)}.`);
    case 'win':return e.self?(me?tr('Mahjong ! Tu gagnes avec une tuile piochée.','Mahjong! You win with a drawn tile.'):tr(`Mahjong ! ${N} gagne avec une tuile piochée.`,`Mahjong! ${N} wins with a drawn tile.`))
      :(me?tr(`Mahjong ! Tu gagnes avec la tuile de ${F}.`,`Mahjong! You win with ${F}'s tile.`):tr(`Mahjong ! ${N} gagne avec la tuile ${e.from===0?'que tu as rejetée':'de '+F}.`,`Mahjong! ${N} wins with ${e.from===0?'your discard':F+"'s tile"}.`));
+   case 'dice':{const tot=e.d[0]+e.d[1],W=e.w===0?tr('ton mur','your wall'):tr(`le mur de ${nm(g,e.w)}`,`${nm(g,e.w)}'s wall`);return (me?tr('Tu lances les dés','You roll the dice'):tr(`${N} lance les dés`,`${N} rolls the dice`))+tr(` : ${e.d[0]} + ${e.d[1]} = ${tot}. On ouvre ${W} et chacun reçoit 13 tuiles (14 pour le donneur).`,`: ${e.d[0]} + ${e.d[1]} = ${tot}. ${W[0].toUpperCase()+W.slice(1)} is broken open and everyone gets 13 tiles (14 for the dealer).`);}
    case 'draw':return tr('Le mur est vide : égalité, personne ne gagne.','The wall is empty: draw, nobody wins.');}
   return '';}
 function updateHeader(){const n=S.done.filter(Boolean).length;
   document.documentElement.lang=LANG;
   $('#brandTxt').textContent=tr('École de Mahjong','Mahjong School');
-  $('#prog').textContent=tr(`${n}/8 leçons`,`${n}/8 lessons`);
+  $('#prog').textContent=tr(`${n}/${NL} leçons`,`${n}/${NL} lessons`);
   const b=$('#capsBtn');b.textContent=tr('Noms des tuiles','Tile names');b.setAttribute('aria-pressed',S.caps?'true':'false');
   $('#helpBtn').textContent=tr('Aide-mémoire','Cheat sheet');
   const f=$('#freeBtn');f.textContent=tr('Partie libre','Free play');f.classList.toggle('cur',location.hash==='#partie');
@@ -658,15 +682,92 @@ function qFan(){const kind=pick(['pure','semi','pungs','chows','dragon','plain',
     body:`<div class="ctx"><span>${self?tr('Tuile gagnante piochée dans le mur','Winning tile drawn from the wall'):tr('Gagnée sur une défausse','Won on a discard')}</span><span>${tr('Ton vent :','Your wind:')} <span class="cj">${WIND_CH[sw]}</span> ${windName(sw)}</span><span>${tr('Vent du tour :','Round wind:')} <span class="cj">東</span> ${windName(0)}</span></div>${row(sortT(hand))}${exp.length?`<p class="lbl">${tr('Combinaisons posées :','Sets laid down:')}</p>${groupsHTML(exp.map(m=>({tiles:m.tiles,open:true})))}`:`<p class="lbl">${tr('Rien de posé : la main est fermée.','Nothing laid down: the hand is concealed.')}</p>`}`,
     opts:vals.map(x=>({id:String(x),label:x+' fan'})),
     explain:`${sc.fans.length?`<ul>${sc.fans.map(f=>`<li>${fanName(f)} : <b>${f[1]} fan</b></li>`.replace(' : ',LANG==='en'?': ':' : ')).join('')}</ul>`:`<p>${tr(`Aucun bonus : c'est une main « poulet », elle vaut 0 fan.`,`No bonus: it's a "chicken hand", worth 0 fan.`)}</p>`}<p>${tr('Total','Total')} <b>${sc.total} fan</b> → ${tr('valeur','value')} 4 × 2<sup>${Math.min(sc.total,8)}</sup> = <b>${handValue(sc.total)} points</b>.</p>${groupsHTML(decompGroups(c,exp),{cap:false})}`})};}
-const QUIZ={1:[8,qTile],2:[8,qCombo],3:[6,qWinMix],5:[6,qClaim],7:[5,qFan]};
+const QUIZ={1:[8,qTile],2:[8,qCombo],3:[6,qWinMix],4:[6,qSetup],6:[6,qClaim],8:[5,qFan]};
 const Q={};
+
+/* ======== Leçon 4 : mise en place (6 étapes animées + exercice) ======== */
+const SU={step:0,dealt:0,timer:null};
+const SEATS_POS=[[200,378],[392,200],[200,24],[8,200]];
+const DEAL_SEQ=(()=>{const a=[];for(let r=0;r<3;r++)for(let k=0;k<4;k++)a.push([k,4]);for(let k=0;k<4;k++)a.push([k,1]);a.push([0,1]);return a;})();
+function dealCounts(n){const c=[0,0,0,0];let tiles=0;for(let i=0;i<n;i++){c[DEAL_SEQ[i][0]]+=DEAL_SEQ[i][1];tiles+=DEAL_SEQ[i][1];}return {c,tiles};}
+/* piles du mur, dans l'ordre de la distribution : mur d'en face (Ouest) depuis l'ouverture, puis mur de droite, mur du bas, mur de gauche */
+function wallStacks(){const W=16,H=11,st=[];
+  for(let i=0;i<17;i++)st.push({x:80+i*W,y:64,w:W,h:H,wall:2,i});           // haut : Ouest
+  for(let i=0;i<17;i++)st.push({x:336,y:80+i*W,w:H,h:W,wall:1,i});          // droite : Sud
+  for(let i=0;i<17;i++)st.push({x:320-i*W,y:336,w:W,h:H,wall:0,i});         // bas : Est
+  for(let i=0;i<17;i++)st.push({x:64,y:320-i*W,w:H,h:W,wall:3,i});          // gauche : Nord
+  return st;}
+const BREAK=7; // dés 3 + 4 = 7 : on ouvre le mur d'Ouest après 7 piles
+function setupSVG(){const step=SU.step,stks=wallStacks(),{c,tiles}=dealCounts(SU.dealt);
+  const showWall=step>=1,showBreak=step>=2,showDead=step>=4;
+  const taken=step>=3?Math.floor(tiles/2):0, dealtTiles=step>=4?53:tiles;
+  const takenN=step>=4?Math.floor(53/2):taken;
+  let wall='';
+  if(showWall)stks.forEach((s,k)=>{const top=s.wall===2;let cls='stk';
+    const dead=top&&s.i<BREAK, liveIdx=top?(s.i>=BREAK?s.i-BREAK:-1):s.wall===1?10+s.i:s.wall===0?27+s.i:44+s.i;
+    if(showDead&&dead)cls+=' dead';
+    if(showBreak&&liveIdx>=0&&liveIdx<takenN)cls+=' gone';
+    const gap=showBreak&&top&&s.i>=BREAK?5:0;
+    wall+=`<rect class="${cls}" x="${s.x+gap}" y="${s.y}" width="${s.w-2}" height="${s.h}" rx="2"/>`;});
+  const winds=step===5?[3,0,1,2]:[0,1,2,3];
+  const names=[0,1,2,3].map(s=>s===0?tr('Toi','You'):BOT_NAMES[s]);
+  const seats=[0,1,2,3].map(s=>{const [x,y]=SEATS_POS[s],w=winds[s],isE=w===0;
+    const cntTxt=step===3||step===4?` · ${c[s]||(step===4?(s===0?14:13):0)}`:'';
+    return `<g><rect x="${x-47}" y="${y-15}" width="94" height="30" rx="15" fill="${isE?'#f5c542':'rgba(0,0,0,.35)'}"/><text x="${x}" y="${y+5}" text-anchor="middle" class="sl" fill="${isE?'#2a2105':'#fff'}">${WIND_CH[w]} ${names[s]}${cntTxt}</text></g>`;}).join('');
+  let mid='';
+  if(step===0)mid=`${[0,1,2,3].map(i=>`<rect x="${148+i*28}" y="170" width="22" height="30" rx="3" fill="${i===1?'#fffaf0':'#1b8a60'}" stroke="#0f6446"/>`).join('')}<text x="${148+28+11}" y="192" text-anchor="middle" font-size="18" font-weight="700" fill="#1a2038" font-family="'Noto Serif SC','Noto Serif CJK SC',serif">東</text><text x="200" y="228" text-anchor="middle" class="ml">${tr('On tire les Vents au hasard','Winds drawn at random')}</text>`;
+  if(step===1)mid=`<text x="200" y="196" text-anchor="middle" class="big">4 × 17 × 2</text><text x="200" y="222" text-anchor="middle" class="ml">= 136 ${tr('tuiles','tiles')}</text>`;
+  if(step===2){const die=(x,v)=>{const P={3:[[-7,-7],[0,0],[7,7]],4:[[-7,-7],[7,-7],[-7,7],[7,7]]}[v];return `<rect x="${x-15}" y="170" width="30" height="30" rx="6" fill="#fffaf0"/>${P.map(([a,b])=>`<circle cx="${x+a}" cy="${185+b}" r="3" fill="#1a2038"/>`).join('')}`;};
+    mid=`${die(180,3)}${die(220,4)}<text x="200" y="228" text-anchor="middle" class="ml">3 + 4 = 7 → ${tr('mur d\'Ouest','West\'s wall')}</text><path d="M 189 112 L 189 90" stroke="#f5c542" stroke-width="3" marker-end="url(#ar)"/>`;}
+  if(step===3)mid=`<text x="200" y="192" text-anchor="middle" class="big">${dealtTiles} / 53</text><text x="200" y="216" text-anchor="middle" class="ml">${tr('tuiles distribuées','tiles dealt')}</text>`;
+  if(step===4)mid=`<text x="200" y="186" text-anchor="middle" class="ml" fill="#ff8a7e">${tr('Mur mort : 14 tuiles','Dead wall: 14 tiles')}</text><text x="200" y="210" text-anchor="middle" class="ml">${tr('Mur vivant :','Live wall:')} ${136-14-53} ${tr('tuiles','tiles')}</text>`;
+  if(step===5)mid=`<text x="200" y="186" text-anchor="middle" class="ml">${tr('Lin gagne : il devient Est','Lin wins: he becomes East')}</text><text x="200" y="210" text-anchor="middle" class="ml">${tr('Les vents tournent d\'une place','Winds move one seat')}</text>`;
+  return `<svg class="setupfig" viewBox="-40 0 480 400" role="img" aria-label="${tr('Table de mahjong vue de dessus','Mahjong table seen from above')}"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5c542"/></marker></defs>
+    <rect x="44" y="44" width="318" height="318" rx="22" fill="#0a4a38" stroke="rgba(255,255,255,.18)"/>${wall}${mid}${seats}<g id="fly"></g></svg>`;}
+const SETUP_STEPS=()=>[
+ [tr('Les places','Seats'),tr(`On mélange face cachée les quatre tuiles de Vent ; chacun en tire une et s'assoit à la place indiquée. Celui qui tire <b>Est</b> est le <b>donneur</b> : il distribue et joue en premier. Les autres suivent dans le sens du jeu, vers la droite : Sud, Ouest, Nord.`,`The four Wind tiles are shuffled face down; each player draws one and sits at the matching seat. Whoever draws <b>East</b> is the <b>dealer</b>: they deal and play first. The others follow in play order, to the right: South, West, North.`)],
+ [tr('Le mur','The wall'),tr(`On mélange les 136 tuiles face cachée. Chaque joueur construit devant lui un mur de <b>17 piles de 2 tuiles</b>. Les quatre murs se rejoignent en carré : 4 × 17 × 2 = 136.`,`All 136 tiles are shuffled face down. Each player builds a wall of <b>17 stacks of 2 tiles</b> in front of them. The four walls form a square: 4 × 17 × 2 = 136.`)],
+ [tr('Les dés','The dice'),tr(`Le donneur lance deux dés et compte les joueurs en partant de lui, dans le sens du jeu : 1, 5, 9 = Est ; 2, 6, 10 = Sud ; 3, 7, 11 = Ouest ; 4, 8, 12 = Nord. Ici 3 + 4 = <b>7</b> : on ouvre le mur d'Ouest, en comptant 7 piles depuis son bout droit.`,`The dealer rolls two dice and counts the players starting from themselves, in play order: 1, 5, 9 = East; 2, 6, 10 = South; 3, 7, 11 = West; 4, 8, 12 = North. Here 3 + 4 = <b>7</b>: West's wall is broken open, 7 stacks from its right end.`)],
+ [tr('La distribution','The deal'),tr(`En partant de l'ouverture, chacun prend <b>4 tuiles</b> (2 piles) à son tour, trois fois de suite : 12 tuiles. Puis chacun en prend <b>1</b> : 13. Le donneur en prend <b>une de plus</b> : il commence avec 14 tuiles et ouvre la partie en rejetant une tuile, sans piocher.`,`Starting from the break, each player in turn takes <b>4 tiles</b> (2 stacks), three times: 12 tiles. Then each takes <b>1</b>: 13. The dealer takes <b>one more</b>: they start with 14 tiles and open the game by discarding, without drawing.`)],
+ [tr('Le mur mort','The dead wall'),tr(`Les 7 piles comptées par les dés, de l'autre côté de l'ouverture, forment le <b>mur mort</b> : 14 tuiles qu'on ne pioche pas normalement. Après un <b>Kong</b>, on y prend sa tuile de remplacement, puis on y pousse une tuile du mur pour qu'il en garde 14. Quand le reste, le <b>mur vivant</b>, est vide, la main s'arrête sur une égalité.`,`The 7 stacks counted by the dice, on the other side of the break, form the <b>dead wall</b>: 14 tiles that are not normally drawn. After a <b>Kong</b>, you take your replacement tile from it, and one tile from the wall is pushed into it so it keeps 14. When the rest, the <b>live wall</b>, runs out, the hand ends in a draw.`)],
+ [tr('La main suivante','The next hand'),tr(`Si le donneur gagne, ou si la main est nulle, il <b>reste donneur</b>. Sinon, le rôle passe au joueur à sa droite, qui devient Est ; les vents de chacun tournent avec lui. Quand chacun a été donneur, le <b>vent du tour</b> passe d'Est à Sud, puis Ouest et Nord : une partie complète compte 4 tours. Beaucoup de joueurs s'arrêtent après Est et Sud.`,`If the dealer wins, or the hand is a draw, they <b>stay dealer</b>. Otherwise the role passes to the player on their right, who becomes East; everyone's wind moves with it. Once everyone has dealt, the <b>round wind</b> moves from East to South, then West and North: a full game has 4 rounds. Many players stop after East and South.`)]];
+function renderSetup(){const el=$('#setup');if(!el)return;const S6=SETUP_STEPS(),[ti,tx]=S6[SU.step];
+  el.innerHTML=`<div class="setup"><div class="sdots" role="tablist">${S6.map((s,i)=>`<button type="button" role="tab" class="sdot ${i===SU.step?'on':''}" data-act="sstep" data-i="${i}" aria-selected="${i===SU.step}">${i+1}. ${s[0]}</button>`).join('')}</div>
+   <div class="sfig">${setupSVG()}</div><h3>${SU.step+1}. ${ti}</h3><p>${tx}</p>
+   <div class="row">${SU.step>0?`<button type="button" class="btn" data-act="sstep" data-i="${SU.step-1}">← ${tr('Précédent','Previous')}</button>`:''}${SU.step===3?`<button type="button" class="btn pri" data-act="sdeal">${SU.dealt?tr('▶ Redistribuer','▶ Deal again'):tr('▶ Distribuer','▶ Deal')}</button>`:''}${SU.step<5?`<button type="button" class="btn ${SU.step===3?'':'pri'}" data-act="sstep" data-i="${SU.step+1}">${tr('Suivant','Next')} →</button>`:''}</div></div>`;}
+function setupGo(i){clearInterval(SU.timer);SU.timer=null;SU.step=i;SU.dealt=i>3?DEAL_SEQ.length:0;renderSetup();}
+function setupDeal(){clearInterval(SU.timer);SU.dealt=0;renderSetup();
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  SU.timer=setInterval(()=>{if(SU.step!==3||!$('#setup')){clearInterval(SU.timer);return;}
+    const [seat,n]=DEAL_SEQ[SU.dealt];SU.dealt++;renderSetup();
+    if(!reduce){const fly=document.querySelector('#setup #fly');if(fly){const [x,y]=SEATS_POS[seat];
+      fly.innerHTML=`<g class="pkt" style="transform:translate(210px,70px)">${[...Array(n)].map((_,i)=>`<rect x="${i*9-n*4.5}" y="-6" width="8" height="12" rx="1.5" fill="#1b8a60" stroke="#fffaf0" stroke-width=".8"/>`).join('')}</g>`;
+      const g=fly.firstChild;requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${x+(seat===1?-40:seat===3?40:0)}px,${y-(seat===0?28:seat===2?-28:0)}px)`;}));}}
+    if(SU.dealt>=DEAL_SEQ.length){clearInterval(SU.timer);SU.timer=null;}},reduce?120:420);}
+const SETUP_LESSON={t:[`Mise en place`,`Setting up`],d:[`Places, mur, dés, distribution et mur mort : préparer une main.`,`Seats, wall, dice, deal and dead wall: getting a hand ready.`],html:()=>tr(`
+  <p>Avant de jouer, on installe la table. Suis les 6 étapes : la table se met en place sous tes yeux, et l'étape 4 montre la distribution tuile par tuile.</p><div id="setup"></div>
+  <p class="tip">Dans la partie, tout cela se fait automatiquement : le journal affiche le lancer de dés et le mur ouvert, et le centre de la table montre le mur vivant et le mur mort.</p>`,`
+  <p>Before playing, the table is set up. Follow the 6 steps: the table takes shape before your eyes, and step 4 shows the deal tile by tile.</p><div id="setup"></div>
+  <p class="tip">In the game, all of this happens automatically: the log shows the dice roll and the wall that is opened, and the centre of the table shows the live wall and the dead wall.</p>`)};
+/* exercice de mise en place */
+function qSetup(){const k=rnd(7);const SN=()=>[tr('Est (le donneur)','East (the dealer)'),tr('Sud (à droite du donneur)','South (dealer\'s right)'),tr('Ouest (en face du donneur)','West (across from the dealer)'),tr('Nord (à gauche du donneur)','North (dealer\'s left)')];
+  if(k===0)return {correct:'14',view:()=>({prompt:tr('Combien de tuiles a le donneur avant de jouer ?','How many tiles does the dealer hold before playing?'),body:'',opts:['12','13','14','16'].map(x=>({id:x,label:x})),explain:tr('13 comme tout le monde, plus 1 : il commence avec 14 et ouvre la partie en rejetant une tuile.','13 like everyone, plus 1: they start with 14 and open by discarding a tile.')})};
+  if(k===1)return {correct:'17',view:()=>({prompt:tr('Combien de piles de 2 tuiles compte chaque mur ?','How many stacks of 2 tiles does each wall have?'),body:'',opts:['13','16','17','18'].map(x=>({id:x,label:x})),explain:tr('17 piles × 2 tuiles × 4 murs = 136 tuiles.','17 stacks × 2 tiles × 4 walls = 136 tiles.')})};
+  if(k===2)return {correct:'14',view:()=>({prompt:tr('Combien de tuiles dans le mur mort ?','How many tiles are in the dead wall?'),body:'',opts:['7','13','14','16'].map(x=>({id:x,label:x})),explain:tr('7 piles de 2 : 14 tuiles, réservées aux remplacements après un Kong.','7 stacks of 2: 14 tiles, kept for replacements after a Kong.')})};
+  if(k===3){const a=1+rnd(6),b=1+rnd(6),t=a+b,w=(t-1)%4;
+    return {correct:String(w),view:()=>({prompt:tr(`Les dés font ${a} + ${b} = ${t}. Quel mur ouvre-t-on ?`,`The dice show ${a} + ${b} = ${t}. Whose wall is opened?`),body:'',opts:SN().map((l,i)=>({id:String(i),label:tr('Le mur de ','The wall of ')+l})),explain:tr(`On compte à partir du donneur dans le sens du jeu : 1 Est, 2 Sud, 3 Ouest, 4 Nord, 5 Est… ${t} tombe sur ${WIND_FR[w]}.`,`Count from the dealer in play order: 1 East, 2 South, 3 West, 4 North, 5 East… ${t} lands on ${WIND_EN[w]}.`)})};}
+  if(k===4){const w=rnd(4),nx=(w+1)%4;return {correct:String(nx),view:()=>({prompt:tr(`Qui joue juste après ${WIND_FR[w]} ?`,`Who plays right after ${WIND_EN[w]}?`),body:'',opts:[0,1,2,3].map(i=>({id:String(i),label:windName(i)})),explain:tr('Le jeu tourne vers la droite : Est → Sud → Ouest → Nord → Est.','Play moves to the right: East → South → West → North → East.')})};}
+  if(k===5){const v=rnd(3);const ans=v===1?'1':'0';
+    const sit=[tr('Le donneur (Est) gagne la main.','The dealer (East) wins the hand.'),tr('Le joueur Sud gagne la main.','The South player wins the hand.'),tr('Le mur vivant est vide : égalité.','The live wall runs out: draw.')];
+    return {correct:ans,view:()=>({prompt:sit[v]+' '+tr('Qui est donneur à la main suivante ?','Who deals the next hand?'),body:'',opts:[{id:'0',label:tr('Le même donneur','The same dealer')},{id:'1',label:tr('Le joueur à sa droite','The player on their right')},{id:'2',label:tr('Le gagnant, quel qu\'il soit','The winner, whoever it is')}],explain:tr('Le donneur garde sa place s\'il gagne ou si la main est nulle ; sinon le rôle passe à sa droite.','The dealer keeps the seat if they win or the hand is a draw; otherwise the role passes to their right.')})};}
+  return {correct:'dead',view:()=>({prompt:tr('Après un Kong, où prends-tu ta tuile de remplacement ?','After a Kong, where do you take your replacement tile?'),body:'',opts:[{id:'live',label:tr('Au début du mur vivant','At the start of the live wall')},{id:'dead',label:tr('Dans le mur mort','From the dead wall')},{id:'disc',label:tr('Dans les défausses','From the discards')}],explain:tr('Le mur mort sert aux remplacements ; on y pousse ensuite une tuile du mur pour qu\'il garde 14 tuiles.','The dead wall is for replacements; a tile from the wall is then pushed into it so it keeps 14.')})};}
 
 /* ======== Textes des leçons ======== */
 const SUITROW=s=>row([...Array(9).keys()].map(n=>s*9+n));
 const FAN_ROWS=()=>[[tr(`Gagnée en piochant : la tuile gagnante vient du mur`,`Won by drawing: the winning tile comes from the wall`),1],[tr(`Main fermée : rien de posé (un Kong caché ne compte pas)`,`Concealed hand: nothing laid down (a concealed Kong doesn't count)`),1],[tr(`Toutes suites : 4 suites + la paire`,`All runs: 4 runs + the pair`),1],[tr(`Brelan de Dragon (chacun)`,`Dragon triplet (each)`),1],[tr(`Brelan de ton vent`,`Triplet of your seat wind`),1],[tr(`Brelan du vent du tour`,`Triplet of the round wind`),1],[tr(`Tous brelans : 4 brelans ou carrés`,`All triplets: 4 triplets or quads`),3],[tr(`Main semi-pure : une seule famille + des Honneurs`,`Half flush: one suit + Honors`),3],[tr(`Main pure : une seule famille, sans Honneur`,`Full flush: one suit, no Honors`),7],[tr(`Tout honneurs`,`All Honors`),10]];
 const FAN_TABLE=()=>`<table class="rules"><thead><tr><th>${tr('Bonus','Bonus')}</th><th class="num">Fan</th></tr></thead><tbody>${FAN_ROWS().map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')}</tbody></table>`;
-const RECAP=()=>tr(`<ul><li>Gagner : 4 combinaisons (suites ou brelans) + 1 paire.</li><li>À ton tour : pioche, puis rejette une tuile.</li><li>Pung / Kong / Mahjong : sur la tuile de n'importe qui. Chow : seulement celle du joueur à ta gauche.</li><li>Touche une tuile pour la choisir, touche-la encore pour la rejeter.</li></ul>`,
-  `<ul><li>To win: 4 sets (runs or triplets) + 1 pair.</li><li>On your turn: draw, then discard a tile.</li><li>Pung / Kong / Mahjong: on anyone's tile. Chow: only on the tile of the player on your left.</li><li>Tap a tile to select it, tap it again to discard it.</li></ul>`);
+const RECAP=()=>tr(`<ul><li>Au départ : 13 tuiles chacun, 14 pour le donneur (Est), qui commence en rejetant.</li><li>Gagner : 4 combinaisons (suites ou brelans) + 1 paire.</li><li>À ton tour : pioche, puis rejette une tuile.</li><li>Pung / Kong / Mahjong : sur la tuile de n'importe qui. Chow : seulement celle du joueur à ta gauche.</li><li>Touche une tuile pour la choisir, touche-la encore pour la rejeter.</li></ul>`,
+  `<ul><li>At the start: 13 tiles each, 14 for the dealer (East), who begins by discarding.</li><li>To win: 4 sets (runs or triplets) + 1 pair.</li><li>On your turn: draw, then discard a tile.</li><li>Pung / Kong / Mahjong: on anyone's tile. Chow: only on the tile of the player on your left.</li><li>Tap a tile to select it, tap it again to discard it.</li></ul>`);
 const LESSONS=[
  {t:[`Les tuiles`,`The tiles`],d:[`Reconnaître les 34 tuiles : trois familles et les Honneurs.`,`Recognise all 34 tiles: three suits and the Honors.`],html:()=>tr(`
   <p>Le Mahjong se joue à quatre avec <b>136 tuiles</b> : 34 dessins différents, chacun en <b>4 exemplaires</b>. Trois familles sont numérotées de 1 à 9 ; le reste, ce sont les Honneurs.</p>
@@ -708,6 +809,7 @@ const LESSONS=[
   <p>The rest of the time you hold <b>13 tiles</b>. When only one tile is missing to win, your hand is <b>ready</b>. The tiles that would complete it are your <b>waits</b>.</p>${ready}
   <p>This hand waits for the ${T(0,{cap:false})} 1 Character or the ${T(3,{cap:false})} 4 Characters to finish the 2-3 run.</p>
   <p class="tip">A hand can sometimes be split in several ways: one working split is enough.</p>`);}},
+ SETUP_LESSON,
  {t:[`Piocher et rejeter`,`Draw and discard`],d:[`Le tour de jeu, en solo, avec un compteur de progression.`,`The turn of play, solo, with a progress meter.`],html:()=>{
   const ex=groupsHTML([{tiles:[13,13],label:tr('une paire','a pair')},{tiles:[21,22],label:tr('deux voisines','two neighbours')},{tiles:[2,4],label:tr('un trou à combler','a gap to fill')}]);
   return tr(`
@@ -764,14 +866,14 @@ const LT=(l,k)=>l[k][LANG==='en'?1:0];
 
 /* ======== Vues ======== */
 let cur={view:'home'};
-function route(){const m=location.hash.match(/^#lecon-([1-8])$/);
+function route(){const m=location.hash.match(/^#lecon-([1-9])$/);
   if(location.hash==='#partie')showFree();else if(m&&unlocked(+m[1]))showLesson(+m[1]);else showHome();updateHeader();}
-function nextLesson(){for(let i=0;i<8;i++)if(!S.done[i])return i+1;return 8;}
+function nextLesson(){for(let i=0;i<NL;i++)if(!S.done[i])return i+1;return NL;}
 let resetArmed=false;
 function showHome(){cur={view:'home'};const nx=nextLesson(),started=S.done.some(Boolean);
   app.innerHTML=`<section class="hero"><div class="wrap">
    <div class="hero-top"><h1>${tr('Le Mahjong, pas à pas','Mahjong, step by step')}</h1>
-    <div><p class="lead">${tr(`Le but : réunir <b>4 combinaisons et 1 paire</b> avant les trois autres joueurs. Huit leçons courtes t'y mènent, de la première tuile à une vraie partie.`,`The goal: gather <b>4 sets and 1 pair</b> before the three other players. Eight short lessons take you there, from the first tile to a real game.`)}</p>
+    <div><p class="lead">${tr(`Le but : réunir <b>4 combinaisons et 1 paire</b> avant les trois autres joueurs. Neuf leçons courtes t'y mènent, de la première tuile à une vraie partie.`,`The goal: gather <b>4 sets and 1 pair</b> before the three other players. Nine short lessons take you there, from the first tile to a real game.`)}</p>
     <div class="row"><a class="btn pri" href="#lecon-${nx}">${started?tr(`Continuer : leçon ${nx}`,`Continue: lesson ${nx}`):tr('Commencer la leçon 1','Start lesson 1')}</a><a class="btn" href="#partie">${tr('Jouer une partie libre','Play a free game')}</a></div></div></div>
    <div class="mat">${groupsHTML([{tiles:[10,11,12],label:KIND('chow')},{tiles:[23,24,25],label:KIND('chow')},{tiles:[4,4,4],label:KIND('pung')},{tiles:[31,31,31],label:KIND('pung')},{tiles:[26,26],label:tr('Paire','Pair')}])}
     <p class="mat-note">${tr('Une main gagnante : 14 tuiles, 4 combinaisons et 1 paire.','A winning hand: 14 tiles, 4 sets and 1 pair.')}</p></div></div></section>
@@ -782,26 +884,26 @@ function showHome(){cur={view:'home'};const nx=nextLesson(),started=S.done.some(
   document.title=tr('École de Mahjong','Mahjong School');}
 function crumbsHTML(extra){return `<nav class="crumbs"><a href="#parcours">${tr('← Parcours','← All lessons')}</a>${extra}</nav>`;}
 function showLesson(n){cur={view:'lesson',n};const l=LESSONS[n-1];
-  const nav=`<div class="lnav">${n>1?`<a class="btn" href="#lecon-${n-1}">← ${tr('Leçon','Lesson')} ${n-1}</a>`:'<span></span>'}${n<8?`<a class="btn ${S.done[n-1]?'pri':''}" ${unlocked(n+1)?`href="#lecon-${n+1}"`:'aria-disabled="true"'} id="nextBtn">${unlocked(n+1)?`${tr('Leçon','Lesson')} ${n+1} : ${LT(LESSONS[n],'t')} →`.replace(' : ',LANG==='en'?': ':' : '):tr(`Termine l'exercice pour continuer`,`Finish the exercise to continue`)}</a>`:''}</div>`;
-  const crumbs=crumbsHTML(`<span>${tr(`Leçon ${n} sur 8`,`Lesson ${n} of 8`)}</span>${S.done[n-1]?`<span>${tr('✓ Terminée','✓ Done')}</span>`:''}${l.game?'':`<button type="button" class="linkbtn toex" data-act="toex">${tr(`Aller à l'exercice ↓`,`Go to the exercise ↓`)}</button>`}`);
+  const nav=`<div class="lnav">${n>1?`<a class="btn" href="#lecon-${n-1}">← ${tr('Leçon','Lesson')} ${n-1}</a>`:'<span></span>'}${n<NL?`<a class="btn ${S.done[n-1]?'pri':''}" ${unlocked(n+1)?`href="#lecon-${n+1}"`:'aria-disabled="true"'} id="nextBtn">${unlocked(n+1)?`${tr('Leçon','Lesson')} ${n+1} : ${LT(LESSONS[n],'t')} →`.replace(' : ',LANG==='en'?': ':' : '):tr(`Termine l'exercice pour continuer`,`Finish the exercise to continue`)}</a>`:''}</div>`;
+  const crumbs=crumbsHTML(`<span>${tr(`Leçon ${n} sur ${NL}`,`Lesson ${n} of ${NL}`)}</span>${S.done[n-1]?`<span>${tr('✓ Terminée','✓ Done')}</span>`:''}${l.game?'':`<button type="button" class="linkbtn toex" data-act="toex">${tr(`Aller à l'exercice ↓`,`Go to the exercise ↓`)}</button>`}`);
   if(l.game){app.innerHTML=`<section class="lesson"><div class="wrap">${crumbs}<h1>${LT(l,'t')}</h1><div class="gintro"><div class="paper">${l.html()}</div>
     <details class="paper"><summary>${tr('Rappel des règles','Rules reminder')}</summary>${RECAP()}</details></div><div id="board"></div>${nav}</div></section>`;
     ensureGame(n);renderBoard();}
   else{app.innerHTML=`<section class="lesson"><div class="wrap">${crumbs}<h1>${LT(l,'t')}</h1><div class="lgrid"><article class="paper">${l.html()}</article><div class="practice" id="ex"></div></div>${nav}</div></section>`;
-    if(n===4){if(!SOLO.hand)SOLO.start();}else if(!Q[n])Q[n]=new Quiz(...QUIZ[n]);
-    renderEx();}
+    if(n===SOLO_N){if(!SOLO.hand)SOLO.start();}else if(!Q[n])Q[n]=new Quiz(...QUIZ[n]);
+    if(n===4)renderSetup();renderEx();}
   document.title=`${LT(l,'t')} · ${tr('École de Mahjong','Mahjong School')}`;}
-function showFree(){cur={view:'lesson',n:8,free:true};
+function showFree(){cur={view:'lesson',n:FREE_N,free:true};
   app.innerHTML=`<section class="lesson"><div class="wrap">${crumbsHTML(`<span>${tr('Hors leçons · ton score est gardé entre deux visites','Outside the lessons · your score is kept between visits')}</span>`)}<h1>${tr('Partie libre','Free play')}</h1>
    <div class="gintro"><div class="paper"><p>${tr(`Joue autant de mains que tu veux contre Lin (à ta droite), Mei (en face) et Bao (à ta gauche), sans passer par les leçons. Le conseiller se coupe dans les réglages de la table ; l'aide-mémoire en haut rappelle toutes les règles.`,`Play as many hands as you like against Lin (on your right), Mei (across) and Bao (on your left), without going through the lessons. You can turn the advisor off in the table settings; the cheat sheet at the top recalls all the rules.`)}</p></div>
    <details class="paper"><summary>${tr('Rappel des règles','Rules reminder')}</summary>${RECAP()}</details></div><div id="board"></div></div></section>`;
-  ensureGame(8);renderBoard();document.title=tr('Partie libre · École de Mahjong','Free play · Mahjong School');}
+  ensureGame(FREE_N);renderBoard();document.title=tr('Partie libre · École de Mahjong','Free play · Mahjong School');}
 function lessonDone(n){if(S.done[n-1])return;S.done[n-1]=1;save();updateHeader();
-  const b=$('#nextBtn');if(b&&n<8){b.setAttribute('href',`#lecon-${n+1}`);b.removeAttribute('aria-disabled');b.classList.add('pri');b.textContent=`${tr('Leçon','Lesson')} ${n+1}${tr(' : ',': ')}${LT(LESSONS[n],'t')} →`;}}
+  const b=$('#nextBtn');if(b&&n<NL){b.setAttribute('href',`#lecon-${n+1}`);b.removeAttribute('aria-disabled');b.classList.add('pri');b.textContent=`${tr('Leçon','Lesson')} ${n+1}${tr(' : ',': ')}${LT(LESSONS[n],'t')} →`;}}
 
 /* --- rendu d'un quiz --- */
 function renderEx(){keepFocus(renderEx0);}
-function renderEx0(){const n=cur.n,el=$('#ex');if(!el)return;if(n===4)return renderSolo0();
+function renderEx0(){const n=cur.n,el=$('#ex');if(!el)return;if(n===SOLO_N)return renderSolo0();
   const z=Q[n],q=z.q,v=q.view(),ans=z.ans!==null;
   const pips=`<div class="pips" aria-label="${tr(`${z.got} bonnes réponses sur ${z.need}`,`${z.got} correct answers out of ${z.need}`)}">${[...Array(z.need)].map((_,i)=>`<i class="${i<z.got?'on':''}"></i>`).join('')}</div>`;
   const optCls=o=>{if(!ans)return '';const good=q.multi?q.correct.has(o.id):o.id===q.correct;const chosen=q.multi?z.sel.has(o.id):o.id===z.ans;return good?'good':chosen?'bad':'';};
@@ -810,7 +912,7 @@ function renderEx0(){const n=cur.n,el=$('#ex');if(!el)return;if(n===4)return ren
    <div class="opts">${v.opts.map(o=>`<button type="button" class="opt ${optCls(o)}" data-act="ans" data-id="${o.id}" ${q.multi&&!ans?`aria-pressed="${z.sel.has(o.id)}"`:''} ${ans?'disabled':''}>${o.label}</button>`).join('')}</div>
    ${q.multi&&!ans?`<div class="exfoot"><button type="button" class="btn pri" data-act="validate" ${z.sel.size?'':'disabled'}>${tr('Valider','Check')}</button><span class="lbl">${tr('Choisis toutes les actions possibles, ou « Rien ».','Pick every possible action, or "Nothing".')}</span></div>`:''}
    ${ans?`<div class="fb ${z.right?'good':'bad'}"><b>${z.right?tr('Juste !','Correct!'):tr('Pas tout à fait.','Not quite.')}</b>${v.explain}</div><div class="exfoot"><button type="button" class="btn pri" data-act="nextq">${tr('Question suivante','Next question')}</button></div>`:''}
-   ${S.done[n-1]?`<div class="donebar"><span>${tr(`Leçon terminée. Tu peux continuer à t'entraîner.`,`Lesson complete. You can keep practising.`)}</span>${n<8?`<a class="btn" href="#lecon-${n+1}">${tr('Leçon','Lesson')} ${n+1} →</a>`:''}</div>`:''}</div>`;}
+   ${S.done[n-1]?`<div class="donebar"><span>${tr(`Leçon terminée. Tu peux continuer à t'entraîner.`,`Lesson complete. You can keep practising.`)}</span>${n<NL?`<a class="btn" href="#lecon-${n+1}">${tr('Leçon','Lesson')} ${n+1} →</a>`:''}</div>`:''}</div>`;}
 function answer(id){const n=cur.n,z=Q[n],q=z.q;if(z.ans!==null)return;
   if(q.multi){if(id==='rien')z.sel=new Set(z.sel.has('rien')?[]:['rien']);else{z.sel.delete('rien');z.sel.has(id)?z.sel.delete(id):z.sel.add(id);}renderEx();return;}
   z.ans=id;z.right=id===q.correct;if(z.right)z.got++;if(z.got>=z.need)lessonDone(n);renderEx();}
@@ -821,7 +923,7 @@ function validate(){const n=cur.n,z=Q[n],q=z.q;if(z.ans!==null||!z.sel.size)retu
 const SOLO={start(){const w=[];for(let t=0;t<34;t++)for(let k=0;k<4;k++)w.push(t);this.wall=shuffle(w);this.hand=sortT(this.wall.splice(0,13));this.disc=[];this.turns=0;this.won=false;this.sel=null;this.busy=false;this.draw();},
   draw(){if(!this.wall.length){this.start();return;}this.drawn=this.wall.shift();this.hand.push(this.drawn);this.turns++;},
   discard(t){if(this.won||this.busy)return;removeOne(this.hand,t);sortT(this.hand);this.disc.push(t);this.drawn=null;this.sel=null;this.busy=true;renderSolo();
-    setTimeout(()=>{this.busy=false;this.draw();if(cur.view==='lesson'&&cur.n===4)renderSolo();},DELAYS[S.speed]*0.5);}};
+    setTimeout(()=>{this.busy=false;this.draw();if(cur.view==='lesson'&&cur.n===SOLO_N)renderSolo();},DELAYS[S.speed]*0.5);}};
 function handItems(hand,drawn,sel,hint,act){const ts=hand.slice();if(drawn!==null&&drawn!==undefined)removeOne(ts,drawn);sortT(ts);let hinted=false;
   const items=ts.map((t,i)=>{const h=hint===t&&!hinted&&(drawn!==hint);if(h)hinted=true;return T(t,{act,k:i,cls:(sel===i?'sel ':'')+(h?'hint':'')});});
   if(drawn!==null&&drawn!==undefined)items.push(T(drawn,{act,k:ts.length,cls:'drawn '+(sel===ts.length?'sel ':'')+(hint===drawn?'hint':'')}));
@@ -841,14 +943,14 @@ function renderSolo0(){const el=$('#ex');if(!el)return;const s=SOLO,c=cnt(s.hand
    ${adv?`<div class="advice">${adv.html}</div>`:''}
    ${s.won?`<div class="fb good"><b>${MJ()}</b>${tr('Voici ta main rangée :','Here is your hand, sorted:')}${groupsHTML(decompGroups(c))}</div>`:''}
    ${s.disc.length?`<p class="lbl">${tr('Tes tuiles rejetées :','Your discards:')}</p><div class="minipool">${s.disc.map(t=>T(t,{cap:false})).join('')}</div>`:''}
-   ${S.done[3]?`<div class="donebar"><span>${tr('Leçon terminée.','Lesson complete.')}</span><a class="btn" href="#lecon-5">${tr('Leçon','Lesson')} 5 →</a></div>`:''}</div>`;}
+   ${S.done[SOLO_N-1]?`<div class="donebar"><span>${tr('Leçon terminée.','Lesson complete.')}</span><a class="btn" href="#lecon-${SOLO_N+1}">${tr('Leçon','Lesson')} ${SOLO_N+1} →</a></div>`:''}</div>`;}
 
 /* ======== Parties à 4 ======== */
 const GAMES={};
-function ensureGame(n){if(GAMES[n])return;const cfg=n===8&&S.free?S.free:{dealer:0,rot:0,scores:[500,500,500,500]};newGame(n,cfg);}
+function ensureGame(n){if(GAMES[n])return;const cfg=n===FREE_N&&S.free?S.free:{dealer:0,rot:0,scores:[500,500,500,500]};newGame(n,cfg);}
 function newGame(n,cfg){if(GAMES[n])GAMES[n].g.dead=true;
   const g=new Game(Object.assign({humanSeat:0,delay:DELAYS[S.speed],onChange:()=>{const G=GAMES[n];if(G&&G.g===g){if(!(g.turn===0&&g.phase==='discard'))G.sel=null;if(cur.view==='lesson'&&cur.n===n)renderBoard();}},
-    onEnd:()=>{if(n===8){S.free=Object.assign(g.nextConfig(),{hands:((S.free&&S.free.hands)||0)+1});save();}if(!(n===8&&cur.free))lessonDone(n);const G=GAMES[n];if(G)G.showRes=true;if(cur.view==='lesson'&&cur.n===n)renderBoard();}},cfg));
+    onEnd:()=>{if(n===FREE_N){S.free=Object.assign(g.nextConfig(),{hands:((S.free&&S.free.hands)||0)+1});save();}if(!(n===FREE_N&&cur.free))lessonDone(n);const G=GAMES[n];if(G)G.showRes=true;if(cur.view==='lesson'&&cur.n===n)renderBoard();}},cfg));
   GAMES[n]={g,sel:null,showRes:false};g.start();}
 function oppHTML(g,s){const p=g.P[s],w=g.wind(s);
   return `<div class="opp o${s} ${g.turn===s&&!g.result?'on-turn':''}"><div class="who"><b>${nm(g,s)}</b><span class="wind"><span class="cj">${WIND_CH[w]}</span>${windName(w)}</span><span class="rel">${REL()[s]}</span></div>
@@ -889,14 +991,14 @@ function renderBoard0(){const n=cur.n,G=GAMES[n],el=$('#board');if(!G||!el)retur
   if(g.result)acts+=`<button type="button" class="btn pri" data-act="gres">${tr('Voir le résultat','See the result')}</button>`;
   const logs=g.logs.slice(-7).reverse();
   el.innerHTML=`<div class="board"><div class="tbl">${oppHTML(g,2)}${oppHTML(g,3)}${oppHTML(g,1)}
-    <div class="center">${poolHTML(g,2)}${poolHTML(g,3)}<div class="info"><span class="wl">${g.wall.length}</span><span>${tr('tuiles dans le mur','tiles in the wall')}</span><span>${tr('Vent du tour :','Round wind:')} <span class="cj">${WIND_CH[g.roundWind]}</span> ${windName(g.roundWind)}</span><span class="dir">${tr('Sens du jeu','Play direction')} ↺</span></div>${poolHTML(g,1)}${poolHTML(g,0)}</div>
+    <div class="center">${poolHTML(g,2)}${poolHTML(g,3)}<div class="info"><span class="wl">${g.wall.length}</span><span>${tr('tuiles dans le mur','tiles in the wall')}</span><span>${tr('+ mur mort :','+ dead wall:')} ${g.deadWall.length}</span><span>${tr('Vent du tour :','Round wind:')} <span class="cj">${WIND_CH[g.roundWind]}</span> ${windName(g.roundWind)}</span><span class="dir">${tr('Sens du jeu','Play direction')} ↺</span></div>${poolHTML(g,1)}${poolHTML(g,0)}</div>
     <div class="me ${myTurn||g.phase==='claim-wait'?'on-turn':''}"><div class="who"><b>${nm(g,0)}</b><span class="wind"><span class="cj">${WIND_CH[g.wind(0)]}</span>${windName(g.wind(0))}</span></div>
      ${me.melds.length?`<div class="mymelds">${groupsHTML(me.melds.map(m=>({tiles:m.tiles,label:KIND_OPEN(m.kind,m.concealed),open:!m.concealed})),{cap:false})}</div>`:''}
      <div class="hand">${h.html}</div><p class="status" aria-live="polite">${status}</p><div class="acts">${acts}</div>
      ${S.adv&&!g.result?meterHTML(shanten(cnt(me.hand),me.melds.length)):''}</div></div>
    <aside class="side">${advTxt?`<div class="advice">${advTxt}</div>`:''}
     <div class="card"><h3>${tr('Réglages','Settings')}</h3><div class="row"><button type="button" class="chip" data-act="adv" aria-pressed="${S.adv}">${tr('Conseiller','Advisor')}</button><button type="button" class="chip" data-act="speed">${tr('Vitesse :','Speed:')} ${speedName(S.speed)}</button></div>
-     <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="gnew">${n===8?tr('Nouvelle partie (scores à 500)','New game (reset to 500)'):tr('Rejouer une main','Replay a hand')}</button></div></div>
+     <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="gnew">${n===FREE_N?tr('Nouvelle partie (scores à 500)','New game (reset to 500)'):tr('Rejouer une main','Replay a hand')}</button></div></div>
     <div class="card"><h3>${tr('Points','Scores')}</h3><div class="scores">${[0,1,2,3].map(s=>`<div><span>${nm(g,s)} · <span class="cj">${WIND_CH[g.wind(s)]}</span></span><span class="pts">${g.scores[s]}</span></div>`).join('')}</div></div>
     <div class="card"><h3>${tr('Ce qui vient de se passer','What just happened')}</h3><ul class="log">${logs.map(x=>`<li>${logTxt(x,g)}</li>`).join('')}</ul></div></aside></div>`;
   if(G.showRes&&g.result)showResult(n);}
@@ -912,13 +1014,14 @@ function showResult(n){const G=GAMES[n],g=G.g,r=g.result;G.showRes=false;let bod
     <tr><td><b>Total</b> · ${tr('valeur','value')} 4 × 2<sup>${Math.min(sc.total,8)}</sup></td><td class="num">${r.value} points</td></tr></tbody></table>
     <p>${r.self?tr('Chacun des trois autres paie la moitié de la valeur.','Each of the three others pays half the value.'):tr(`${F} paie toute la valeur.`,`${F} pays the full value.`)}</p>
     <div class="pay">${[0,1,2,3].map(s=>`<div>${nm(g,s)}<b class="${r.pay[s]>0?'plus':r.pay[s]<0?'minus':''}">${r.pay[s]>0?'+':''}${r.pay[s]}</b>${g.scores[s]} pts</div>`).join('')}</div>`;}
-  const after=n===6&&!cur.free?`<div class="row"><a class="btn pri" href="#lecon-7" data-act="close">${tr('Leçon 7 : Compter les points →','Lesson 7: Scoring →')}</a><button type="button" class="btn" data-act="gnew">${tr('Rejouer une main','Replay a hand')}</button><button type="button" class="btn" data-act="close">${tr('Revoir la table','Back to the table')}</button></div>`
+  const after=n===FIRST_N&&!cur.free?`<div class="row"><a class="btn pri" href="#lecon-${FIRST_N+1}" data-act="close">${tr(`Leçon ${FIRST_N+1} : Compter les points →`,`Lesson ${FIRST_N+1}: Scoring →`)}</a><button type="button" class="btn" data-act="gnew">${tr('Rejouer une main','Replay a hand')}</button><button type="button" class="btn" data-act="close">${tr('Revoir la table','Back to the table')}</button></div>`
     :`<div class="row"><button type="button" class="btn pri" data-act="gnext">${tr('Main suivante','Next hand')}</button><button type="button" class="btn" data-act="close">${tr('Revoir la table','Back to the table')}</button></div>`;
-  openDlg(`<div class="paper dlg" role="dialog" aria-modal="true" aria-label="${tr('Résultat de la main','Hand result')}">${body}${n===6?`<p class="tip">${tr(`Leçon terminée ! Tu connais maintenant le déroulement complet d'une main.`,`Lesson complete! You now know how a full hand plays out.`)}</p>`:''}${after}</div>`);}
+  openDlg(`<div class="paper dlg" role="dialog" aria-modal="true" aria-label="${tr('Résultat de la main','Hand result')}">${body}${n===FIRST_N?`<p class="tip">${tr(`Leçon terminée ! Tu connais maintenant le déroulement complet d'une main.`,`Lesson complete! You now know how a full hand plays out.`)}</p>`:''}${after}</div>`);}
 function openDlg(html){ovl.innerHTML=`<div class="ovl" data-act="bg">${html}</div>`;const b=ovl.querySelector('.btn');if(b)b.focus();}
 function closeDlg(){ovl.innerHTML='';}
 function showHelp(){openDlg(`<div class="paper dlg help" role="dialog" aria-modal="true" aria-label="${tr('Aide-mémoire','Cheat sheet')}"><button type="button" class="btn close" data-act="close">${tr('Fermer','Close')}</button><h2>${tr('Aide-mémoire','Cheat sheet')}</h2>
   <h3>${tr('Les tuiles','The tiles')}</h3>${SUITROW(0)}${SUITROW(1)}${SUITROW(2)}${row([27,28,29,30,31,32,33])}
+  <h3>${tr('Mise en place','Setting up')}</h3><p>${tr(`On tire les places avec les Vents (Est = donneur). Mur de 4 × 17 piles de 2 tuiles. Les dés choisissent le mur ouvert (1, 5, 9 = Est ; 2, 6, 10 = Sud ; 3, 7, 11 = Ouest ; 4, 8, 12 = Nord). Distribution 4 + 4 + 4 + 1 : 13 tuiles chacun, 14 pour le donneur. 14 tuiles restent au mur mort pour les remplacements après un Kong.`,`Seats are drawn with the Winds (East = dealer). Wall of 4 × 17 stacks of 2 tiles. The dice pick the wall to open (1, 5, 9 = East; 2, 6, 10 = South; 3, 7, 11 = West; 4, 8, 12 = North). Deal 4 + 4 + 4 + 1: 13 tiles each, 14 for the dealer. 14 tiles stay in the dead wall for replacements after a Kong.`)}</p>
   <h3>${tr('Gagner','Winning')}</h3><p>${tr(`4 combinaisons + 1 paire. Combinaisons : suite (3 numéros qui se suivent, même famille), brelan (3 identiques), carré (4 identiques).`,`4 sets + 1 pair. Sets: run (3 numbers in a row, same suit), triplet (3 identical), quad (4 identical).`)}</p>
   <h3>${tr('Un tour','A turn')}</h3><p>${tr(`Pioche une tuile, puis rejette-en une. Tu as 13 tuiles entre deux tours.`,`Draw a tile, then discard one. You hold 13 tiles between turns.`)}</p>
   <h3>${tr('Prendre une tuile rejetée','Claiming a discard')}</h3><p>${tr(`Mahjong, Kong, Pung : depuis n'importe qui. Chow : seulement depuis le joueur à ta gauche. Priorité : Mahjong, puis Pung/Kong, puis Chow.`,`Mahjong, Kong, Pung: from anyone. Chow: only from the player on your left. Priority: Mahjong, then Pung/Kong, then Chow.`)}</p>
@@ -934,10 +1037,12 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
    case 'bg':case 'close':closeDlg();break;
    case 'help':showHelp();break;
    case 'lang':setLang(el.dataset.l);break;
+   case 'sstep':setupGo(+el.dataset.i);break;
+   case 'sdeal':setupDeal();break;
    case 'toex':{const x=$('#ex');if(x)x.scrollIntoView({behavior:'smooth',block:'start'});break;}
    case 'caps':S.caps=!S.caps;save();updateHeader();rerender();break;
    case 'unlock':S.all=true;save();showHome();break;
-   case 'reset':if(!resetArmed){resetArmed=true;showHome();setTimeout(()=>{resetArmed=false;},4000);}else{resetArmed=false;Object.assign(S,{done:[0,0,0,0,0,0,0,0],all:false,free:null});save();for(const k in Q)delete Q[k];for(const k in GAMES){GAMES[k].g.dead=true;delete GAMES[k];}SOLO.hand=null;showHome();updateHeader();}break;
+   case 'reset':if(!resetArmed){resetArmed=true;showHome();setTimeout(()=>{resetArmed=false;},4000);}else{resetArmed=false;Object.assign(S,{done:[0,0,0,0,0,0,0,0,0],all:false,free:null});save();for(const k in Q)delete Q[k];for(const k in GAMES){GAMES[k].g.dead=true;delete GAMES[k];}SOLO.hand=null;showHome();updateHeader();}break;
    case 'ans':answer(el.dataset.id);break;
    case 'validate':validate();break;
    case 'nextq':Q[cur.n].next();renderEx();break;
@@ -945,7 +1050,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
    case 'speed':S.speed=(S.speed+1)%3;save();for(const k in GAMES)GAMES[k].g.o.delay=DELAYS[S.speed];rerender();break;
    case 'spick':{const k=+el.dataset.k;if(SOLO.sel===k)SOLO.discard(SOLO.list[k]);else{SOLO.sel=k;renderSolo();}break;}
    case 'sdisc':if(SOLO.sel!==null)SOLO.discard(SOLO.list[SOLO.sel]);break;
-   case 'stsumo':if(isComplete(cnt(SOLO.hand))){SOLO.won=true;lessonDone(4);renderSolo();}break;
+   case 'stsumo':if(isComplete(cnt(SOLO.hand))){SOLO.won=true;lessonDone(SOLO_N);renderSolo();}break;
    case 'snew':SOLO.start();renderSolo();break;
    case 'gpick':{const G=GAMES[cur.n],k=+el.dataset.k;if(G.sel===k){G.sel=null;G.g.humanDiscard(G.list[k]);}else{G.sel=k;renderBoard();}break;}
    case 'gdisc':{const G=GAMES[cur.n];if(G.sel!==null){const t=G.list[G.sel];G.sel=null;G.g.humanDiscard(t);}break;}
@@ -954,7 +1059,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
    case 'gclaim':{const d={type:el.dataset.type};if(d.type==='chow')d.tiles=[+el.dataset.a,+el.dataset.b];GAMES[cur.n].g.humanClaim(d);break;}
    case 'gpass':GAMES[cur.n].g.humanClaim(null);break;
    case 'gres':showResult(cur.n);break;
-   case 'gnew':closeDlg();newGame(cur.n,{dealer:0,rot:0,scores:[500,500,500,500]});if(cur.n===8){S.free=null;save();}renderBoard();break;
+   case 'gnew':closeDlg();newGame(cur.n,{dealer:0,rot:0,scores:[500,500,500,500]});if(cur.n===FREE_N){S.free=null;save();}renderBoard();break;
    case 'gnext':{closeDlg();const g=GAMES[cur.n].g;newGame(cur.n,g.nextConfig());renderBoard();break;}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ovl.innerHTML)closeDlg();});
